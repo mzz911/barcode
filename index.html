@@ -63,7 +63,7 @@ button.grey{background:#6c757d}
 .loyverse-all{flex:1;border:none !important;background:transparent !important;font-size:14px !important;font-weight:400 !important;padding:0 !important;margin:0 !important;box-shadow:none !important;appearance:none;-webkit-appearance:none;cursor:pointer}
 .loyverse-bar .loy-drop{font-size:14px;color:#888;margin-left:-18px;pointer-events:none}
 .loy-icon{width:36px;height:36px;min-width:36px;border:none !important;background:transparent !important;color:#222 !important;font-size:20px !important;padding:0 !important;margin:0 !important;display:flex;align-items:center;justify-content:center;box-shadow:none !important}
-.pilih-list{border-top:1px solid #eee !important;border-bottom:1px solid #eee !important;padding:0 !important;max-height:220px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.pilih-list{border-top:1px solid #eee !important;border-bottom:1px solid #eee !important;padding:0 !important;max-height:220px !important;overflow-y:auto !important}
 .loy-row{display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px solid #eee;cursor:pointer;background:white}
 .loy-row:active{background:#f5f5f5}
 .loy-thumb{width:40px;height:40px;min-width:40px;background:#e8e8e8;border-radius:2px;align-self:center}
@@ -103,14 +103,7 @@ input[readonly]{background:#f0f0f0 !important;color:#666 !important;cursor:not-a
 input:disabled{background:#eee !important;color:#999 !important;cursor:not-allowed}
 .lock-note{font-size:12px;color:#666;margin-top:4px;background:#fff3cd;padding:6px 8px;border-radius:6px}
 
-/* === FIX: Action bar lekat bawah, keyboard tak tutup BUAT BARCODE === */
-.action-bar{position:sticky;bottom:0;background:#fff;padding:10px 0 calc(10px + env(safe-area-inset-bottom));margin:12px -14px -14px -14px;padding-left:14px;padding-right:14px;border-top:1px solid #eee;z-index:30;box-shadow:0 -4px 16px rgba(0,0,0,0.08)}
-.action-bar .selected-info{margin-bottom:8px}
-.action-bar label{margin-top:0}
-.action-bar #kg{font-size:18px;padding:12px}
-.action-bar button{margin-top:8px;padding:14px;font-size:16px}
-
-/* === STYLE F FIX - Semua Center, Harga Atas, muat 40x20, tak bertindih === */
+/* === ALL FIXES - F + List Pendek + Action Bar Lekat + Just Made === */
 .label-new{justify-content:flex-start;padding:1mm 1.5mm 0.8mm 1.5mm;gap:0}
 .label-harga{font-size:13px;font-weight:900;line-height:1;text-align:center;width:100%;flex-shrink:0;letter-spacing:-0.2px}
 .label-nama{font-size:8.5px;font-weight:900;text-transform:uppercase;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%;flex-shrink:0;text-align:center;margin-top:0.6mm}
@@ -119,22 +112,27 @@ input:disabled{background:#eee !important;color:#999 !important;cursor:not-allow
 .label-bottom{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;width:100%;flex:1;margin-top:0.5mm;min-height:0;gap:0.3mm;overflow:hidden}
 .label-bottom img{width:92% !important;height:6.8mm !important;object-fit:contain;display:block;margin:0 auto;flex-shrink:0}
 .label-bottom .barcode-num{font-size:6px;letter-spacing:0.4px;line-height:1;margin-top:0;text-align:center;width:100%;flex-shrink:0}
-.history-item.just-made{outline:2px solid #00c853;outline-offset:2px;background:#e8f5e9;transition:outline 0.3s}
+.history-item.just-made{outline:2px solid #00c853;outline-offset:2px;background:#e8f5e9}
+.pilih-list{border-top:1px solid #eee !important;border-bottom:1px solid #eee !important;padding:0 !important;max-height:220px !important;overflow-y:auto !important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.action-bar{position:sticky;bottom:0;background:#fff;padding:10px 0 calc(10px + env(safe-area-inset-bottom));margin:12px -14px -14px -14px;padding-left:14px;padding-right:14px;border-top:1px solid #eee;z-index:30;box-shadow:0 -4px 16px rgba(0,0,0,0.08)}
+.action-bar .selected-info{margin-bottom:8px}
+.action-bar #kg{font-size:18px;padding:12px}
+.action-bar button{margin-top:8px;padding:14px;font-size:16px}
 @media print{ .print-label{padding:1mm 1.5mm 0.8mm 1.5mm} .print-label .label-harga{font-size:13px;font-weight:900;line-height:1;text-align:center;width:100%} .print-label .label-nama{font-size:8.5px;text-align:center;margin-top:0.6mm} .print-label .label-sub{font-size:6px;text-align:center;color:#555;width:100%;margin-top:0.4mm} .print-label .label-bottom img{height:6.8mm !important;width:92% !important} .print-label .label-bottom .barcode-num{font-size:6px} }
 </style></head><body>
 <h2 style="margin:0 0 4px 0">🏷️ Barcode Prepack</h2><p style="margin:0 0 12px 0;color:#666;font-size:13px">Label 40×20 • EAN13 • XP-365B / 4Barcode</p><div id="cloudTopStatus" style="font-size:12px;font-weight:bold;color:#888;margin-bottom:8px">☁️ Cloud: Belum sambung — phone lain data lain</div>
 <div class="box" id="sec1">
 <h3 style="margin:0">Pilih Barang</h3>
 <div class="loyverse-bar">
-  <select id="filterKategoriPilih" class="loyverse-all" onchange="renderPilihList()"><option value="">All items</option></select>
+  <select id="filterKategoriPilih" class="loyverse-all" onchange="renderPilihList()"><option value="">All items (3)</option><option value="TEMBAKAU">TEMBAKAU (2)</option></select>
   <span class="loy-drop">▼</span>
   <button type="button" class="loy-icon" onclick="toggleLoySearch()" title="Cari">🔍</button>
 </div>
 <div class="loy-search-wrap" id="loySearchWrap">
-  <div class="search-wrap"><span class="search-icon">🔍</span><input id="pilihBarang" placeholder="Cari nama / SKU / category..." autocomplete="off" oninput="renderPilihList()"><button class="clear-btn" id="btnClearPilih" onclick="clearPilih()">✕</button></div>
+  <div class="search-wrap"><span class="search-icon">🔍</span><input id="pilihBarang" placeholder="Cari nama / SKU / category..." autocomplete="off" oninput="renderPilihList()"><button class="clear-btn" id="btnClearPilih" onclick="clearPilih()" style="display: none;">✕</button></div>
 </div>
-<div class="search-info" id="searchInfo"></div>
-<div class="pilih-list" id="pilihList"></div>
+<div class="search-info" id="searchInfo">3 barang</div>
+<div class="pilih-list" id="pilihList"><div class="loy-row" onclick="pilihSuggestion(1)"><div class="loy-thumb"></div><div class="loy-name"><div class="loy-nama-line">Ikan Jahan</div><div class="loy-sku">SKU 00122</div></div><div class="loy-price">RM22.00</div></div><div class="loy-row" onclick="pilihSuggestion(0)"><div class="loy-thumb"></div><div class="loy-name"><div class="loy-nama-line">TEMBAKAU M</div><div class="loy-sku">SKU 00250</div></div><div class="loy-price">RM250.00</div></div><div class="loy-row" onclick="pilihSuggestion(2)"><div class="loy-thumb"></div><div class="loy-name"><div class="loy-nama-line">TEMBAKAU K</div><div class="loy-sku">SKU 00251</div></div><div class="loy-price">RM250.00</div></div></div>
 <div class="lock-note">👆 Pilih barang atas, lepas tu isi <b>Berat je</b>.</div>
 <div class="action-bar" id="actionBar">
 <div id="selectedInfo" class="selected-info empty">Belum pilih barang — pilih dari list atas 👆</div>
@@ -149,7 +147,7 @@ input:disabled{background:#eee !important;color:#999 !important;cursor:not-allow
 </div>
 <div class="history-wrap no-print" id="historyWrap" style="display:none">
   <div class="history-title">Label yang dah buat — <span id="historyCount">0</span> keping</div>
-  <div style="font-size:11px;color:#666;line-height:1.4;margin-top:4px">📄 Tekan <b>PDF label ni</b> → Share sheet keluar → pilih <b>Save to Files</b> → lepas tu dalam <b>4Barcode → Import</b>. Jangan pilih <b>Open with 4Barcode</b> terus dari Safari — iPhone buat file temp <i>.com.apple...</i> tu yang gambar tak keluar.</div>
+  <div style="font-size:11px;color:#666;line-height:1.4;margin-top:4px">📄 <b>↗️ Buka dalam 4Barcode</b> = Open with terus. Kalau blank, guna <b>📄 PDF / Save to Files</b> → Save to Files → Import dalam 4Barcode.</div>
   <button class="green" onclick="printAllA4()" style="margin-top:8px">🖨️ PRINT ALL - A4 (Susun Cun2)</button>
   <div style="font-size:12px;color:#666;margin-top:6px">A4 • 4 sebaris • garisan putus-putus untuk gunting</div>
   <div id="history"></div>
@@ -274,7 +272,7 @@ function toggleSettings(){ let c=document.getElementById("settingsContent"); let
 function printAllA4(){ if(!window._labelHistory||window._labelHistory.length===0){ alert('Buat barcode dulu!'); return; } let pa=document.getElementById('printA4'); pa.innerHTML=''; window._labelHistory.forEach(function(data){ let fs=data.nama.length>20?'7px':(data.nama.length>16?'8px':'9px'); let eh=data.exp?'<div class="label-mid" style="margin-top:0.3mm"><div class="exp">'+data.exp+'</div></div>':''; let div=document.createElement('div'); div.className='print-label'; div.innerHTML='<div class="label-harga">'+data.harga+'</div><div class="label-nama" style="font-size:'+fs+'">'+data.nama+'</div><div class="label-sub">'+data.sub+(data.exp ? ' • '+data.exp : '')+'</div><div class="label-bottom"><img src="'+data.src+'"><div class="barcode-num">'+data.num+'</div></div>'; pa.appendChild(div); }); window.print(); }
 function buildPDFWithData(data,cb){ let img=new Image(); img.crossOrigin='anonymous'; img.onload=function(){ let c=document.createElement('canvas'); c.width=img.naturalWidth||600; c.height=img.naturalHeight||200; let cc=c.getContext('2d'); cc.fillStyle='#fff'; cc.fillRect(0,0,c.width,c.height); cc.drawImage(img,0,0,c.width,c.height); let bd=c.toDataURL('image/jpeg', 0.95); let {jsPDF}=window.jspdf; let doc=new jsPDF({orientation:'landscape',unit:'in',format:[1.59,0.79]}); doc.setFillColor(255,255,255); doc.rect(0,0,1.59,0.79,'F'); doc.setTextColor(0,0,0); let fs=data.nama.length>20?7:(data.nama.length>16?8:9); doc.setFont('helvetica','bold'); doc.setFontSize(13); doc.text(data.harga, 0.795, 0.18, {align:'center'}); doc.setFont('helvetica','bold'); doc.setFontSize(fs); doc.text(data.nama, 0.795, 0.30, {align:'center'}); doc.setFont('helvetica','normal'); doc.setFontSize(6); let subLine = data.sub + (data.exp ? ' • ' + data.exp : ''); doc.text(subLine, 0.795, 0.39, {align:'center'}); doc.addImage(bd,'JPEG',0.12,0.43,1.35,0.22); doc.setFontSize(6); doc.text(data.num,0.795,0.72,{align:'center'}); cb(doc); }; img.onerror=function(){ alert('Barcode belum load habis. Tunggu 1 saat, tekan balik.'); }; img.src=data.src; }
 function saveHistoryPDF(idx){ let d=window._labelHistory[idx]; if(!d){ alert('Label ni dah takde'); return; } buildPDFWithData(d,function(doc){ let fname='label-1.59x0.79-'+d.num+'.pdf'; try{ let blob=doc.output('blob'); let file=new File([blob], fname, {type:'application/pdf'}); if(navigator.canShare && navigator.canShare({files:[file]})){ navigator.share({files:[file], title:fname}).catch(function(e){ doc.save(fname); }); return; } }catch(e){} doc.save(fname); }); }
-function shareTo4Barcode(idx){ let d=window._labelHistory[idx]; if(!d){ alert('Label ni dah takde'); return; } buildPDFWithData(d,function(doc){ let fname='label-1.59x0.79-'+d.num+'.pdf'; try{ let blob=doc.output('blob'); let file=new File([blob], fname, {type:'application/pdf'}); if(navigator.canShare && navigator.canShare({files:[file]})){ navigator.share({files:[file], title:fname}).then(function(){}, function(err){ if(err && err.name!=='AbortError') alert('Kalau tak keluar, guna Save to Files dulu, lepas tu Import dalam 4Barcode.'); }); return; } }catch(e){} alert('iPhone ni tak support Share file terus. Guna Save to Files dulu, lepas tu Import dalam 4Barcode.'); }); } buildPDFWithData(d,function(doc){ doc.save('label-1.59x0.79-'+d.num+'.pdf'); }); }
+function shareTo4Barcode(idx){ let d=window._labelHistory[idx]; if(!d){ alert('Label ni dah takde'); return; } buildPDFWithData(d,function(doc){ let fname='label-1.59x0.79-'+d.num+'.pdf'; try{ let blob=doc.output('blob'); let file=new File([blob], fname, {type:'application/pdf'}); if(navigator.canShare && navigator.canShare({files:[file]})){ navigator.share({files:[file], title:fname}).then(function(){}, function(err){ if(err && err.name!=='AbortError') alert('Kalau tak keluar, guna Save to Files dulu, lepas tu Import dalam 4Barcode.'); }); return; } }catch(e){} alert('iPhone ni tak support Share file terus. Guna Save to Files dulu, lepas tu Import dalam 4Barcode.'); }); }
 function saveHistoryPNG(idx){ let d=window._labelHistory[idx]; if(!d){ alert('Label ni dah takde'); return; } buildPNGWithData(d); }
 function buildPNGWithData(data){ let W=646,H=320; let canvas=document.createElement('canvas'); canvas.width=W; canvas.height=H; let ctx=canvas.getContext('2d'); ctx.fillStyle='#fff'; ctx.fillRect(0,0,W,H); ctx.fillStyle='#000'; let img=new Image(); img.crossOrigin='anonymous'; img.onload=function(){ ctx.textAlign='center'; let fs=data.nama.length>20?28:(data.nama.length>16?32:34); ctx.font='900 48px Arial'; ctx.fillText(data.harga, 323, 55); ctx.font='900 '+fs+'px Arial'; ctx.fillText(data.nama, 323, 95); ctx.font='400 22px Arial'; let subLine2 = data.sub + (data.exp ? ' • ' + data.exp : ''); ctx.fillText(subLine2, 323, 122); ctx.drawImage(img,40,135,566,100); ctx.font='bold 24px monospace'; ctx.fillText(data.num,323,270); canvas.toBlob(function(b){ let a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='label-1.59x0.79-'+data.num+'.png'; a.click(); },'image/png'); }; img.src=data.src; }
 (function(){ let u=localStorage.getItem("barcode_sb_url")||""; let k=localStorage.getItem("barcode_sb_key")||""; let ue=document.getElementById("sbUrl"); if(ue) ue.value=u; let ke=document.getElementById("sbKey"); if(ke) ke.value=k; if(u&&k){ initSbClient(u,k); loadFromCloud().then(function(){ subscribeCloud(); startAutoSync(); }); } })();
