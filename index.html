@@ -270,28 +270,6 @@ hr{border:none;border-top:1px dashed #ccc;margin:15px 0}
 <button class="small red" onclick="padamSemua()">Padam Semua</button>
 </div>
 </div></div>
-    <hr>
-    <div style="font-weight:bold;margin-bottom:8px">➕ Tambah / Edit Barang Manual</div>
-    <label>Nama Barang</label>
-<input id="newNama" placeholder="Contoh: TEMBAKAU M">
-<label>Category</label>
-<select id="newKategoriSelect" onchange="onKategoriSelectChange()">
-<option value="">-- Pilih Category --</option>
-</select>
-<div class="new-cat-box" id="newCatBox">
-<label style="margin-top:0">✏️ Nama Category Baru</label>
-<input id="newKategoriBaru" placeholder="Contoh: MINYAK / GULA / SUSU">
-</div>
-
-<label>SKU (5 digit)</label>
-<input id="newSku" placeholder="Contoh: 00333" inputmode="numeric" oninput="checkDuplicate()">
-<div class="warn" id="warnDuplicate"></div>
-<div class="ok" id="okDuplicate"></div>
-<label>Harga (RM)</label>
-<input id="newHarga" placeholder="Contoh: 18" type="number" step="0.01">
-<input type="hidden" id="editIndex" value="-1">
-<button class="orange" id="btnSimpan" onclick="simpanBarang()">+ TAMBAH BARANG BARU</button>
-<button class="grey" id="btnBatal" onclick="batalEdit()" style="display:none">Batal Edit</button>
   </div>
 </div>
 <div id="printA4"></div>
