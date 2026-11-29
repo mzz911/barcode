@@ -137,15 +137,15 @@ input:disabled{background:#eee !important;color:#999 !important;cursor:not-allow
 <div class="box" id="sec1">
 <h3 style="margin:0">Pilih Barang</h3>
 <div class="loyverse-bar">
-  <select id="filterKategoriPilih" class="loyverse-all" onchange="renderPilihList()"><option value="">All items (3)</option><option value="TEMBAKAU">TEMBAKAU (2)</option></select>
+  <select id="filterKategoriPilih" class="loyverse-all" onchange="renderPilihList()"><option value="">All items (0)</option></select>
   <span class="loy-drop">▼</span>
   <button type="button" class="loy-icon" onclick="toggleLoySearch()" title="Cari">🔍</button>
 </div>
 <div class="loy-search-wrap" id="loySearchWrap">
   <div class="search-wrap"><span class="search-icon">🔍</span><input id="pilihBarang" placeholder="Cari" autocomplete="off" oninput="renderPilihList()"><button class="clear-btn" id="btnClearPilih" onclick="clearPilih()" style="display: none;">✕</button></div>
 </div>
-<div class="search-info" id="searchInfo">3 barang</div>
-<div class="pilih-list" id="pilihList"><div class="loy-row" onclick="pilihSuggestion(1)"><div class="loy-thumb"></div><div class="loy-name"><div class="loy-nama-line">Ikan Jahan</div><div class="loy-sku">SKU 00122</div></div><div class="loy-price">RM22.00</div></div><div class="loy-row" onclick="pilihSuggestion(0)"><div class="loy-thumb"></div><div class="loy-name"><div class="loy-nama-line">TEMBAKAU M</div><div class="loy-sku">SKU 00250</div></div><div class="loy-price">RM250.00</div></div><div class="loy-row" onclick="pilihSuggestion(2)"><div class="loy-thumb"></div><div class="loy-name"><div class="loy-nama-line">TEMBAKAU K</div><div class="loy-sku">SKU 00251</div></div><div class="loy-price">RM250.00</div></div></div>
+<div class="search-info" id="searchInfo"></div>
+<div class="pilih-list" id="pilihList"><div style="padding:20px;text-align:center;color:#999;font-size:13px">Tak jumpa.</div></div>
 <div class="action-bar" id="actionBar">
 <div id="selectedInfo" class="selected-info empty"></div>
 <input type="hidden" id="plu" value="">
@@ -192,7 +192,7 @@ input:disabled{background:#eee !important;color:#999 !important;cursor:not-allow
 <div id="printA4"></div>
 <script>
 let presets = JSON.parse(localStorage.getItem('barangPresets') || 'null');
-if(!presets){ presets=[{sku:'00250',nama:'TEMBAKAU M',harga:250,kategori:'TEMBAKAU'},{sku:'00122',nama:'Ikan Jahan',harga:22,kategori:''},{sku:'00251',nama:'TEMBAKAU K',harga:250,kategori:'TEMBAKAU'}]; localStorage.setItem('barangPresets', JSON.stringify(presets)); }
+if(!presets){ presets=[]; localStorage.setItem('barangPresets', JSON.stringify(presets)); }
 presets = presets.map(p=>({sku:p.sku, nama:p.nama, harga:p.harga, kategori:p.kategori||''}));
 let selectedIdx=-1;
 function getKategori(it){ return it.kategori||''; }
