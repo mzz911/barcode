@@ -127,7 +127,7 @@ hr{border:none;border-top:1px dashed #ccc;margin:15px 0}
 .mode-row button{flex:1;padding:12px;font-size:14px;margin:0}
 .mode-row button.active{outline:3px solid #000}
 
-/* ===== CLEAN + LOYVERSE LIST - SEMUA FONT 14px + SKU + SORT SKU + CLOUD ===== */
+/* ===== CLEAN + LOYVERSE LIST + SKU SORT + CLOUD AUTO-SYNC ===== */
 .nav-lompat{display:none !important}
 #sec2{display:none !important}
 #sec3{display:none !important}
@@ -244,24 +244,25 @@ hr{border:none;border-top:1px dashed #ccc;margin:15px 0}
   <div id="settingsContent" style="display:none;margin-top:12px">
     
 <div class="cloud-box">
-  <div style="font-weight:bold;margin-bottom:6px">☁️ Cloud — Supabase (Barcode Project BARU, bukan Invoice)</div>
-  <div style="font-size:12px;color:#666;margin-bottom:8px">Buat project baru kat Supabase → Settings → API → copy URL + Anon Key kat sini. Jangan pakai project Invoice Kedai tu, dia dah over quota Egress 5.92/5GB.</div>
-  <label>Supabase URL (project barcode baru)</label>
+  <div style="font-weight:bold;margin-bottom:6px">☁️ Cloud — Supabase (Barcode Project BARU)</div>
+  <div style="font-size:12px;color:#666;margin-bottom:8px">Kotak ATAS = URL yang start https://...supabase.co — BUKAN link dashboard. Kotak BAWAH = key yang start sb_publishable_... / eyJ... — Jangan terbalik! Ambik dua-dua kat Supabase → Settings → API → Project URL + Publishable Key.</div>
+  <label>Supabase URL (https://...supabase.co)</label>
   <input id="sbUrl" placeholder="https://xxxxx.supabase.co" autocomplete="off">
-  <label>Anon Key (eyJ...)</label>
-  <input id="sbKey" placeholder="eyJ..." autocomplete="off" type="password">
+  <label>Publishable / Anon Key (sb_publishable_...)</label>
+  <input id="sbKey" placeholder="sb_publishable_... / eyJ..." autocomplete="off" type="password">
   <div style="display:flex;gap:6px;margin-top:8px">
     <button class="small green" onclick="connectCloud()" style="flex:1">🔗 Sambung Cloud</button>
     <button class="small grey" onclick="syncNow()" style="flex:1">🔄 Sync Sekarang</button>
   </div>
   <button class="small red" onclick="disconnectCloud()" style="margin-top:6px">Putus Cloud</button>
   <div id="cloudStatus" class="cloud-status">☁️ Belum sambung</div>
-  <div style="font-size:11px;color:#888;margin-top:6px">Lepas sambung: tambah barang kat phone A, phone B tekan Sync Sekarang / refresh, terus nampak sama. Table: barcode_items</div>
+  <div style="font-size:11px;color:#888;margin-top:6px">🔄 Auto-sync ON: Tambah / edit / import kat phone A, phone B auto dapat lepas refresh / 30 saat. Table: barcode_items</div>
 </div>
 
     <div style="border-top:1px dashed #ccc;padding-top:12px"><div>
 <div style="font-weight:bold;margin-bottom:6px">📤 Import dari Loyverse (CSV)</div>
 <label class="check-row"><input type="checkbox" id="onlyWeight" checked=""> Ambik yang Sold by weight = Y je</label>
+<label class="check-row" style="background:#ffe0e0"><input type="checkbox" id="replaceAll" checked=""> 🔄 Import baru = BUANG semua data lama, ganti dengan CSV baru ni je</label>
 <label class="check-row"><input type="checkbox" id="onlyAvailable" checked=""> ✅ Masuk yang Available for sale = Yes je — Not available jangan masuk</label>
 <input type="file" id="csvFile" accept=".csv,text/csv" onchange="uploadCSV(event)" style="border:none;padding:5px">
 <div style="display:flex;gap:8px;margin-top:10px">
@@ -442,10 +443,7 @@ function renderPilihList(){
   presets.forEach((it,i)=>{ if(barangMatch(it,q) && barangMatchKategori(it, filterKat)) filtered.push({it:it, idx:i}); });
   filtered.sort(sortBarang);
   if(info) info.innerText = filtered.length ? filtered.length+' barang' : '';
-  if(filtered.length===0){
-    div.innerHTML='<div class="pilih-empty">Tak jumpa barang.<br>Cuba tukar Category / taip lain.</div>';
-    return;
-  }
+  if(filtered.length===0){ div.innerHTML='<div class="pilih-empty">Tak jumpa barang.<br>Cuba tukar Category / taip lain.</div>'; return; }
   if(!window._expandedGroups) window._expandedGroups={};
   let groups=getParentGroups(filtered);
   let out='';
@@ -457,31 +455,15 @@ function renderPilihList(){
     } else {
       let expanded=window._expandedGroups[g.parent];
       out+='<div class="loy-row" onclick="toggleGroup(\''+g.parent.replace(/'/g,"\\'")+'\')"><div class="loy-thumb"></div><div class="loy-name"><div class="loy-nama-line">'+g.parent+'<span class="loy-expand">'+(expanded?'▲':'▼')+'</span></div><div class="loy-sku">'+g.items.length+' variants • SKU '+g.minSku+' — ...</div></div><div class="loy-price"></div></div>';
-      if(expanded){
-        g.items.forEach(function(o){
-          let sp=splitParentVariant(o.it.nama);
-          let vname=sp.variant||o.it.nama;
-          out+='<div class="loy-row loy-variant-row" onclick="pilihSuggestion('+o.idx+')"><div class="loy-thumb"></div><div class="loy-name"><div class="loy-nama-line">'+vname+'</div><div class="loy-sku">SKU '+o.it.sku+'</div></div><div class="loy-price">RM'+Number(o.it.harga).toFixed(2)+'</div></div>';
-        });
-      }
+      if(expanded){ g.items.forEach(function(o){ let sp=splitParentVariant(o.it.nama); let vname=sp.variant||o.it.nama; out+='<div class="loy-row loy-variant-row" onclick="pilihSuggestion('+o.idx+')"><div class="loy-thumb"></div><div class="loy-name"><div class="loy-nama-line">'+vname+'</div><div class="loy-sku">SKU '+o.it.sku+'</div></div><div class="loy-price">RM'+Number(o.it.harga).toFixed(2)+'</div></div>'; }); }
     }
   });
   div.innerHTML=out;
 }
-function toggleGroup(parent){
-  if(!window._expandedGroups) window._expandedGroups={};
-  window._expandedGroups[parent]=!window._expandedGroups[parent];
-  renderPilihList();
-}
-function toggleLoySearch(){
-  let w=document.getElementById('loySearchWrap');
-  if(!w) return;
-  w.classList.toggle('show');
-  if(w.classList.contains('show')){ let inp=document.getElementById('pilihBarang'); if(inp) inp.focus(); }
-}
+function toggleGroup(parent){ if(!window._expandedGroups) window._expandedGroups={}; window._expandedGroups[parent]=!window._expandedGroups[parent]; renderPilihList(); }
+function toggleLoySearch(){ let w=document.getElementById('loySearchWrap'); if(!w) return; w.classList.toggle('show'); if(w.classList.contains('show')){ let inp=document.getElementById('pilihBarang'); if(inp) inp.focus(); } }
 function pilihSuggestion(idx){
-  let it=presets[idx];
-  selectedIdx=idx;
+  let it=presets[idx]; selectedIdx=idx;
   let pb=document.getElementById('pilihBarang'); if(pb) pb.value='';
   document.getElementById('plu').value=it.sku;
   document.getElementById('nama').value=it.nama;
@@ -489,9 +471,7 @@ function pilihSuggestion(idx){
   document.getElementById('hargaTetap').value=it.harga;
   let si=document.getElementById('searchInfo'); if(si) si.innerText='';
   renderPilihList();
-  let kgEl=document.getElementById('kg');
-  kgEl.focus(); try{kgEl.select();}catch(e){}
-  kgEl.scrollIntoView({behavior:'smooth', block:'center'});
+  let kgEl=document.getElementById('kg'); kgEl.focus(); try{kgEl.select();}catch(e){} kgEl.scrollIntoView({behavior:'smooth', block:'center'});
 }
 function clearPilih(){
   document.getElementById('pilihBarang').value='';
@@ -685,8 +665,13 @@ function uploadCSV(e){
   if(!file) return;
   let onlyWeight=document.getElementById('onlyWeight').checked;
   let onlyAvailable=document.getElementById('onlyAvailable') ? document.getElementById('onlyAvailable').checked : true;
+  let replaceAll=document.getElementById('replaceAll') ? document.getElementById('replaceAll').checked : true;
+  let oldCount=presets.length;
+  if(replaceAll && oldCount>0){
+    if(!confirm('Import baru ni akan BUANG semua '+oldCount+' barang lama, ganti dengan CSV baru ni je. Betul nak teruskan?')){ document.getElementById('csvFile').value=''; return; }
+  }
   let reader=new FileReader();
-  reader.onload=function(){
+  reader.onload=async function(){
     let text=reader.result.replace(/^\uFEFF/,'');
     let lines=text.split(/\r?\n/).filter(l=>l.trim()!=='');
     if(lines.length<2){ alert('File CSV kosong!'); return; }
@@ -703,6 +688,14 @@ function uploadCSV(e){
     let idxHarga = header.findIndex(h=>h==='price' || h.startsWith('price'));
     if(idxHarga<0) idxHarga = header.findIndex(h=>h.includes('price'));
     if(idxNama<0){ alert('Tak jumpa Name. Header: '+lines[0]); return; }
+    // AUTO REPLACE: buang semua data lama dulu
+    if(replaceAll){
+      presets=[];
+      // Kalau cloud sambung, buang semua kat cloud dulu jugak
+      if(window._sbClient){
+        try{ await window._sbClient.from('barcode_items').delete().neq('sku','__none__'); }catch(e){}
+      }
+    }
     let groups=[];
     let lastGroup=null;
     for(let r=1;r<lines.length;r++){
@@ -727,62 +720,20 @@ function uploadCSV(e){
       }
     }
     let tambah=0, update=0, skipGroupN=0, skipGroupBlank=0, skipAvailGroup=0, skipAvailVariant=0, variantMasuk=0, variantTanpaNama=0, contohSkip='', contohVariant='', contohTanpaNama='', contohSkipAvail='';
-    let debugParent={};
-    let debugAvail={};
+    let debugParent={}; let debugAvail={};
     groups.forEach(g=>{
-      let pw=g.parentWeigh;
-      let key = pw==='' ? '(BLANK)' : pw;
-      debugParent[key]=(debugParent[key]||0)+1;
-      let pa=g.parentAvail;
-      let paKey = pa==='' ? '(BLANK)' : pa;
-      debugAvail[paKey]=(debugAvail[paKey]||0)+1;
-      if(onlyWeight){
-        if(pw!=='Y'){
-          if(pw==='') skipGroupBlank++;
-          else skipGroupN++;
-          if(!contohSkip) contohSkip=g.parentNama+' (parent='+ (pw===''?'BLANK':pw) +')';
-          return;
-        }
-      }
-      if(onlyAvailable && idxAvail>=0){
-        let parentAvail=isAvailableValue(g.parentAvail);
-        if(parentAvail===false){
-          skipAvailGroup++;
-          if(!contohSkipAvail) contohSkipAvail=g.parentNama+' (Available='+g.parentAvail+')';
-          return;
-        }
-      }
+      let pw=g.parentWeigh; let key = pw==='' ? '(BLANK)' : pw; debugParent[key]=(debugParent[key]||0)+1;
+      let pa=g.parentAvail; let paKey = pa==='' ? '(BLANK)' : pa; debugAvail[paKey]=(debugAvail[paKey]||0)+1;
+      if(onlyWeight){ if(pw!=='Y'){ if(pw==='') skipGroupBlank++; else skipGroupN++; if(!contohSkip) contohSkip=g.parentNama+' (parent='+ (pw===''?'BLANK':pw) +')'; return; } }
+      if(onlyAvailable && idxAvail>=0){ let parentAvail=isAvailableValue(g.parentAvail); if(parentAvail===false){ skipAvailGroup++; if(!contohSkipAvail) contohSkipAvail=g.parentNama+' (Available='+g.parentAvail+')'; return; } }
       g.rows.forEach(row=>{
-        if(onlyAvailable && idxAvail>=0){
-          let rowAvail=isAvailableValue(row.availRaw);
-          if(rowAvail===false){
-            skipAvailVariant++;
-            if(!contohSkipAvail) contohSkipAvail=g.parentNama+' - '+(row.variantRaw||row.skuRaw)+' (Available='+row.availRaw+')';
-            return;
-          }
-        }
+        if(onlyAvailable && idxAvail>=0){ let rowAvail=isAvailableValue(row.availRaw); if(rowAvail===false){ skipAvailVariant++; if(!contohSkipAvail) contohSkipAvail=g.parentNama+' - '+(row.variantRaw||row.skuRaw)+' (Available='+row.availRaw+')'; return; } }
         let kodRaw = row.skuRaw || row.handleRaw || g.parentHandle;
-        let skuDigits=kodRaw.replace(/\D/g,'');
-        if(!skuDigits) return;
+        let skuDigits=kodRaw.replace(/\D/g,''); if(!skuDigits) return;
         let sku=skuDigits.padStart(5,'0').slice(-5);
-        let nama=g.parentNama;
-        let kategori=row.kategoriRaw || g.parentKategori || '';
-        if(row.variantRaw){
-          if(row.variantRaw.toLowerCase()===g.parentNama.toLowerCase()){
-            nama=g.parentNama;
-          } else {
-            nama = g.parentNama + ' - ' + row.variantRaw;
-          }
-          if(!row.isParent) variantMasuk++;
-          if(!contohVariant) contohVariant=nama+' ['+kategori+']';
-        } else {
-          if(!row.isParent){
-            variantMasuk++;
-            variantTanpaNama++;
-            if(!contohTanpaNama) contohTanpaNama=g.parentNama+' SKU:'+sku;
-            nama = g.parentNama + ' - VARIANT ' + sku;
-          }
-        }
+        let nama=g.parentNama; let kategori=row.kategoriRaw || g.parentKategori || '';
+        if(row.variantRaw){ if(row.variantRaw.toLowerCase()===g.parentNama.toLowerCase()){ nama=g.parentNama; } else { nama = g.parentNama + ' - ' + row.variantRaw; } if(!row.isParent) variantMasuk++; if(!contohVariant) contohVariant=nama+' ['+kategori+']'; }
+        else { if(!row.isParent){ variantMasuk++; variantTanpaNama++; if(!contohTanpaNama) contohTanpaNama=g.parentNama+' SKU:'+sku; nama = g.parentNama + ' - VARIANT ' + sku; } }
         let harga=parseFloat((row.hargaRaw||'').replace(/[^0-9.]/g,'')) || 0;
         let exist=presets.findIndex(p=>p.sku===sku);
         if(exist>=0){ presets[exist]={sku:sku,nama:nama,harga:harga,kategori:kategori}; update++; }
@@ -791,27 +742,18 @@ function uploadCSV(e){
     });
     refreshAll();
     document.getElementById('csvFile').value='';
-    let msg='Siap!\nTotal group: '+groups.length;
+    let msg='Siap!'+(replaceAll ? '\n🔄 Data lama '+oldCount+' barang dah BUANG, ganti dengan yang baru.' : '\nData lama dikekalkan, tambah / update je.');
+    msg+='\nTotal group: '+groups.length;
     msg+='\nTambah baru: '+tambah+'\nUpdate: '+update+'\nVariant masuk: '+variantMasuk;
     if(contohVariant) msg+='\nContoh variant ADA nama: '+contohVariant;
     if(variantTanpaNama>0) msg+='\n⚠️ Variant TAK jumpa nama: '+variantTanpaNama+'\nContoh: '+contohTanpaNama;
-    if(onlyWeight){
-      msg+='\nSkip parent Sold by weight N: '+skipGroupN+' group';
-      msg+='\nSkip parent Sold by weight Blank: '+skipGroupBlank+' group';
-    }
-    if(onlyAvailable){
-      if(idxAvail<0) msg+='\n⚠️ Column "Available for sale" tak jumpa dalam CSV — tapis Available tak jalan, semua masuk';
-      else {
-        msg+='\nSkip group Not Available: '+skipAvailGroup+' group';
-        msg+='\nSkip variant Not Available: '+skipAvailVariant+' row';
-      }
-    }
+    if(onlyWeight){ msg+='\nSkip parent Sold by weight N: '+skipGroupN+' group'; msg+='\nSkip parent Sold by weight Blank: '+skipGroupBlank+' group'; }
+    if(onlyAvailable){ if(idxAvail<0) msg+='\n⚠️ Column "Available for sale" tak jumpa — tapis Available tak jalan'; else { msg+='\nSkip group Not Available: '+skipAvailGroup+' group'; msg+='\nSkip variant Not Available: '+skipAvailVariant+' row'; } }
     if(contohSkip) msg+='\nContoh skip Sold by weight: '+contohSkip;
     if(contohSkipAvail) msg+='\nContoh skip Not Available: '+contohSkipAvail;
     msg+='\nTotal sekarang: '+presets.length+' barang';
     msg+='\nCategory yang ada: '+getAllKategori().join(', ');
-    msg+='\n\nParent Sold by weight: '+JSON.stringify(debugParent);
-    if(idxAvail>=0) msg+='\nParent Available for sale: '+JSON.stringify(debugAvail);
+    if(window._sbClient) msg+='\n\n☁️ Auto-sync ke cloud... buka phone lain, tekan Sync Sekarang.';
     alert(msg);
   };
   reader.readAsText(file);
@@ -846,8 +788,7 @@ function buat(){
     total = Math.round(hargaTetap*100)/100;
     let priceCents = Math.round(hargaTetap*100);
     let ppppp = String(priceCents).padStart(5,'0').slice(-5);
-    base12 = '02' + plu + ppppp;
-    subText = 'Harga Tetap';
+    base12 = '02' + plu + ppppp; subText = 'Harga Tetap';
   } else {
     let hargaKg = parseFloat(document.getElementById('hargaKg').value);
     let kg = parseFloat(document.getElementById('kg').value);
@@ -860,8 +801,7 @@ function buat(){
     base12 = '02' + plu + ppppp;
     subText = kg.toFixed(3) + 'kg (' + gram + 'g) x RM' + hargaKg.toFixed(2) + '/kg';
   }
-  let c = checkDigit(base12);
-  let full = base12 + c;
+  let c = checkDigit(base12); let full = base12 + c;
   let hargaText = 'RM ' + total.toFixed(2);
   let barcodeSrc = 'https://bwipjs-api.metafloor.com/?bcid=ean13&text=' + full + '&scale=3&height=12&includetext=false';
   let expText = exp ? 'exp: ' + exp : '';
@@ -871,43 +811,21 @@ function buat(){
   addToHistory(data, window._labelHistory.length - 1);
   let hist = document.getElementById('history');
   if(hist && hist.lastElementChild) hist.lastElementChild.scrollIntoView({behavior:'smooth', block:'center'});
-  setTimeout(function(){
-    let focusEl = (currentMode==='tetap') ? document.getElementById('hargaTetap') : document.getElementById('kg');
-    if(focusEl){ focusEl.focus(); try{ focusEl.select(); }catch(e){} }
-  }, 300);
+  setTimeout(function(){ let focusEl = (currentMode==='tetap') ? document.getElementById('hargaTetap') : document.getElementById('kg'); if(focusEl){ focusEl.focus(); try{ focusEl.select(); }catch(e){} } }, 300);
 }
 function addToHistory(data, idx){
-  let wrap = document.getElementById('historyWrap');
-  if(wrap) wrap.style.display = 'block';
+  let wrap = document.getElementById('historyWrap'); if(wrap) wrap.style.display = 'block';
   let hist = document.getElementById('history');
-  let countEl = document.getElementById('historyCount');
-  if(countEl) countEl.innerText = window._labelHistory.length;
+  let countEl = document.getElementById('historyCount'); if(countEl) countEl.innerText = window._labelHistory.length;
   let fsNama = data.nama.length > 20 ? '7px' : (data.nama.length > 16 ? '8px' : '9px');
   let expHtml = data.exp ? '<div class="label-mid" style="margin-top:0.3mm"><div class="exp">'+data.exp+'</div></div>' : '';
-  let item = document.createElement('div');
-  item.className = 'history-item';
-  item.innerHTML = '<div class="label-new" style="display:flex">' +
-    '<div class="label-nama" style="font-size:'+fsNama+'">'+data.nama+'</div>' +
-    '<div class="label-mid"><div class="sub">'+data.sub+'</div><div class="harga">'+data.harga+'</div></div>' +
-    expHtml +
-    '<div class="label-bottom"><img src="'+data.src+'"><div class="barcode-num">'+data.num+'</div></div>' +
-    '</div>' +
-    '<div class="history-actions"><button style="background:#6a1b9a" onclick="saveHistoryPDF('+idx+')">📄 PDF label ni</button><button style="background:#333" onclick="saveHistoryPNG('+idx+')">📸 PNG label ni</button><button style="background:#dc3545" onclick="removeHistory(this)">❌ Buang</button></div>';
+  let item = document.createElement('div'); item.className = 'history-item';
+  item.innerHTML = '<div class="label-new" style="display:flex">' + '<div class="label-nama" style="font-size:'+fsNama+'">'+data.nama+'</div>' + '<div class="label-mid"><div class="sub">'+data.sub+'</div><div class="harga">'+data.harga+'</div></div>' + expHtml + '<div class="label-bottom"><img src="'+data.src+'"><div class="barcode-num">'+data.num+'</div></div>' + '</div>' + '<div class="history-actions"><button style="background:#6a1b9a" onclick="saveHistoryPDF('+idx+')">📄 PDF label ni</button><button style="background:#333" onclick="saveHistoryPNG('+idx+')">📸 PNG label ni</button><button style="background:#dc3545" onclick="removeHistory(this)">❌ Buang</button></div>';
   hist.appendChild(item);
 }
-function removeHistory(btn){
-  let item = btn.closest('.history-item');
-  if(item) item.remove();
-  let hist = document.getElementById('history');
-  let countEl = document.getElementById('historyCount');
-  if(countEl) countEl.innerText = hist.children.length;
-  if(hist.children.length===0){
-    let wrap = document.getElementById('historyWrap');
-    if(wrap) wrap.style.display='none';
-  }
-}
+function removeHistory(btn){ let item = btn.closest('.history-item'); if(item) item.remove(); let hist = document.getElementById('history'); let countEl = document.getElementById('historyCount'); if(countEl) countEl.innerText = hist.children.length; if(hist.children.length===0){ let wrap = document.getElementById('historyWrap'); if(wrap) wrap.style.display='none'; } }
 
-// ===== SUPABASE CLOUD - BARCODE PROJECT BARU =====
+// ===== SUPABASE CLOUD - AUTO SYNC SENTIASA =====
 function setCloudStatus(txt, color){
   let el=document.getElementById('cloudStatus'); if(el){ el.innerText=txt; el.style.color=color||'#333'; }
   let top=document.getElementById('cloudTopStatus'); if(top){ top.innerText='☁️ Cloud: '+txt; top.style.color=color||'#888'; }
@@ -917,194 +835,80 @@ function getSbConfig(){
   let key=(document.getElementById('sbKey')?.value||'').trim();
   if(!url) url=localStorage.getItem('barcode_sb_url')||'';
   if(!key) key=localStorage.getItem('barcode_sb_key')||'';
+  if(url.startsWith('sb_') || url.startsWith('eyJ')){ let tmp=url; url=key; key=tmp; let ue=document.getElementById('sbUrl'); if(ue) ue.value=url; let ke=document.getElementById('sbKey'); if(ke) ke.value=key; }
+  if(url && !url.startsWith('http') && url.includes('.supabase.co')) url='https://'+url;
+  if(url && !url.includes('.') && url.length>=10 && !url.includes(' ')) url='https://'+url+'.supabase.co';
   return {url:url, key:key};
 }
 function initSbClient(url, key){
-  try{
-    if(!window.supabase){ setCloudStatus('❌ Library Supabase tak load. Check internet.', '#d32f2f'); return null; }
-    let client=window.supabase.createClient(url, key);
-    window._sbClient=client;
-    return client;
-  }catch(e){ setCloudStatus('❌ URL/Key salah: '+e.message, '#d32f2f'); return null; }
+  try{ if(!window.supabase){ setCloudStatus('❌ Library Supabase tak load. Check internet.', '#d32f2f'); return null; } let client=window.supabase.createClient(url, key); window._sbClient=client; return client; }catch(e){ setCloudStatus('❌ URL/Key salah: '+e.message, '#d32f2f'); return null; }
 }
 async function connectCloud(){
   let cfg=getSbConfig();
-  if(!cfg.url || !cfg.key){ alert('Isi Supabase URL + Anon Key dulu kat Settings > Cloud'); return; }
-  localStorage.setItem('barcode_sb_url', cfg.url);
-  localStorage.setItem('barcode_sb_key', cfg.key);
-  let client=initSbClient(cfg.url, cfg.key);
-  if(!client) return;
+  if(cfg.url.includes('supabase.com/dashboard')){ alert('Kotak ATAS salah!\n\nYang kau paste tu link DASHBOARD - https://supabase.com/dashboard\n\nYang betul: Project URL - https://xxxxx.supabase.co\n\nCari kat dalam Supabase: Settings > API > Project URL (kotak paling atas).'); return; }
+  if(!cfg.url || !cfg.key){ alert('Isi dua-dua dulu:\n\nATAS: URL - yang start https://...supabase.co\nBAWAH: Key - yang start sb_publishable_...'); return; }
+  if(!cfg.url.startsWith('http')){ alert('Kotak ATAS salah!\n\nKotak ATAS kena letak URL - yang start https://...supabase.co\n\nKau letak key kat situ. Key tu letak kat kotak BAWAH.'); return; }
+  localStorage.setItem('barcode_sb_url', cfg.url); localStorage.setItem('barcode_sb_key', cfg.key);
+  let client=initSbClient(cfg.url, cfg.key); if(!client) return;
   setCloudStatus('⏳ Sambung... check table barcode_items...', '#888');
   let {data, error}=await client.from('barcode_items').select('*').limit(1);
   if(error){ setCloudStatus('❌ Gagal: '+error.message+' — buat table dulu kat SQL Editor', '#d32f2f'); alert('Gagal sambung: '+error.message+'\n\nPastikan dah run SQL CREATE TABLE barcode_items kat project BARU tu.'); return; }
   setCloudStatus('✅ Sambung! Tarik data dari cloud...', '#28a745');
-  await loadFromCloud();
-  subscribeCloud();
+  await loadFromCloud(); subscribeCloud(); startAutoSync();
 }
-function disconnectCloud(){
-  localStorage.removeItem('barcode_sb_url'); localStorage.removeItem('barcode_sb_key');
-  window._sbClient=null;
-  let u=document.getElementById('sbUrl'); if(u) u.value='';
-  let k=document.getElementById('sbKey'); if(k) k.value='';
-  setCloudStatus('☁️ Belum sambung — phone lain data lain', '#888');
-}
+function disconnectCloud(){ localStorage.removeItem('barcode_sb_url'); localStorage.removeItem('barcode_sb_key'); window._sbClient=null; let u=document.getElementById('sbUrl'); if(u) u.value=''; let k=document.getElementById('sbKey'); if(k) k.value=''; setCloudStatus('☁️ Belum sambung — phone lain data lain', '#888'); }
 async function loadFromCloud(){
-  let client=window._sbClient;
-  if(!client){ let cfg=getSbConfig(); if(cfg.url && cfg.key) client=initSbClient(cfg.url, cfg.key); }
-  if(!client) return;
+  let client=window._sbClient; if(!client){ let cfg=getSbConfig(); if(cfg.url && cfg.key) client=initSbClient(cfg.url, cfg.key); } if(!client) return;
   setCloudStatus('⏳ Tarik dari cloud...', '#888');
   let {data, error}=await client.from('barcode_items').select('*').order('sku', {ascending:true});
   if(error){ setCloudStatus('❌ Tarik gagal: '+error.message, '#d32f2f'); return; }
   if(data && data.length>0){
+    // Jangan overwrite kalau local baru je import dan cloud masih kosong lama - tapi untuk auto-replace, cloud adalah source of truth lepas import, jadi overwrite ok
     presets=data.map(function(r){ return {sku:String(r.sku), nama:r.nama||'', harga:Number(r.harga||0), kategori:r.kategori||''}; });
     localStorage.setItem('barangPresets', JSON.stringify(presets));
-    window._loadingCloud=true;
-    renderKategoriFilter(); renderPilihList();
-    window._loadingCloud=false;
+    window._loadingCloud=true; renderKategoriFilter(); renderPilihList(); window._loadingCloud=false;
     setCloudStatus('✅ Synced dari cloud — '+presets.length+' barang', '#28a745');
-  } else {
-    setCloudStatus('✅ Cloud kosong — push list phone ni naik? Tekan Sync Sekarang', '#28a745');
-  }
+  } else { setCloudStatus('✅ Cloud kosong — tekan Sync Sekarang untuk push list phone ni naik', '#28a745'); }
 }
 async function saveToCloud(silent){
-  let client=window._sbClient;
-  if(!client) return;
-  if(window._loadingCloud) return;
+  let client=window._sbClient; if(!client) return; if(window._loadingCloud) return;
   if(!silent) setCloudStatus('⏳ Simpan ke cloud...', '#888');
   let rows=presets.map(function(p){ return {sku:String(p.sku), nama:p.nama, harga:Number(p.harga||0), kategori:p.kategori||'', updated_at:new Date().toISOString()}; });
   if(rows.length===0){ if(!silent) setCloudStatus('✅ Cloud: list kosong', '#28a745'); return; }
-  for(let i=0;i<rows.length;i+=100){
-    let chunk=rows.slice(i,i+100);
-    let {error}=await client.from('barcode_items').upsert(chunk, {onConflict:'sku'});
-    if(error){ setCloudStatus('❌ Simpan gagal: '+error.message, '#d32f2f'); return; }
-  }
-  if(!silent) setCloudStatus('✅ Synced ke cloud — '+rows.length+' barang', '#28a745');
-  else setCloudStatus('✅ Synced — '+rows.length+' barang', '#28a745');
-}
-async function syncNow(){
-  let client=window._sbClient;
-  if(!client){ await connectCloud(); return; }
-  await saveToCloud(false);
-  await loadFromCloud();
-}
-function subscribeCloud(){
-  let client=window._sbClient;
-  if(!client) return;
+  for(let i=0;i<rows.length;i+=100){ let chunk=rows.slice(i,i+100); let {error}=await client.from('barcode_items').upsert(chunk, {onConflict:'sku'}); if(error){ setCloudStatus('❌ Simpan gagal: '+error.message, '#d32f2f'); return; } }
+  // Buang kat cloud yang dah takde kat local (penting untuk auto-replace)
   try{
-    client.channel('barcode_items_changes').on('postgres_changes', {event:'*', schema:'public', table:'barcode_items'}, function(){ loadFromCloud(); }).subscribe();
+    let {data:cloudRows}=await client.from('barcode_items').select('sku');
+    if(cloudRows){ let localSkus=new Set(presets.map(function(p){return String(p.sku)})); let toDelete=cloudRows.filter(function(r){return !localSkus.has(String(r.sku))}).map(function(r){return String(r.sku)}); if(toDelete.length>0){ await client.from('barcode_items').delete().in('sku', toDelete); } }
   }catch(e){}
+  if(!silent) setCloudStatus('✅ Synced ke cloud — '+rows.length+' barang', '#28a745'); else setCloudStatus('✅ Synced — '+rows.length+' barang • Auto-sync ON', '#28a745');
 }
+async function syncNow(){ let client=window._sbClient; if(!client){ await connectCloud(); return; } await saveToCloud(false); await loadFromCloud(); }
+function subscribeCloud(){ let client=window._sbClient; if(!client) return; try{ client.channel('barcode_items_changes').on('postgres_changes', {event:'*', schema:'public', table:'barcode_items'}, function(){ loadFromCloud(); }).subscribe(); }catch(e){} }
+function startAutoSync(){ if(window._autoSyncTimer) clearInterval(window._autoSyncTimer); window._autoSyncTimer=setInterval(function(){ if(window._sbClient && !window._loadingCloud){ loadFromCloud(); } }, 30000); }
 function toggleSettings(){ let c=document.getElementById("settingsContent"); let b=document.getElementById("btnToggleSettings"); let buka = c.style.display==="none"; c.style.display = buka ? "block" : "none"; if(b) b.innerText = buka ? "Tutup" : "Buka"; }
 function printAllA4(){
   if(!window._labelHistory || window._labelHistory.length===0){ alert('Buat barcode dulu!'); return; }
-  let pa = document.getElementById('printA4');
-  pa.innerHTML = '';
-  window._labelHistory.forEach(function(data){
-    let fsNama = data.nama.length > 20 ? '7px' : (data.nama.length > 16 ? '8px' : '9px');
-    let expHtml = data.exp ? '<div class="label-mid" style="margin-top:0.3mm"><div class="exp">'+data.exp+'</div></div>' : '';
-    let div = document.createElement('div');
-    div.className = 'print-label';
-    div.innerHTML = '<div class="label-nama" style="font-size:'+fsNama+'">'+data.nama+'</div>' +
-      '<div class="label-mid"><div class="sub">'+data.sub+'</div><div class="harga">'+data.harga+'</div></div>' +
-      expHtml +
-      '<div class="label-bottom"><img src="'+data.src+'"><div class="barcode-num">'+data.num+'</div></div>';
-    pa.appendChild(div);
-  });
+  let pa = document.getElementById('printA4'); pa.innerHTML = '';
+  window._labelHistory.forEach(function(data){ let fsNama = data.nama.length > 20 ? '7px' : (data.nama.length > 16 ? '8px' : '9px'); let expHtml = data.exp ? '<div class="label-mid" style="margin-top:0.3mm"><div class="exp">'+data.exp+'</div></div>' : ''; let div = document.createElement('div'); div.className = 'print-label'; div.innerHTML = '<div class="label-nama" style="font-size:'+fsNama+'">'+data.nama+'</div>' + '<div class="label-mid"><div class="sub">'+data.sub+'</div><div class="harga">'+data.harga+'</div></div>' + expHtml + '<div class="label-bottom"><img src="'+data.src+'"><div class="barcode-num">'+data.num+'</div></div>'; pa.appendChild(div); });
   window.print();
 }
 function buildPDFWithData(data, callback){
-  let img = new Image();
-  img.crossOrigin = 'anonymous';
-  img.onload = function(){
-    let c = document.createElement('canvas');
-    c.width = img.naturalWidth || 600;
-    c.height = img.naturalHeight || 200;
-    let cctx = c.getContext('2d');
-    cctx.fillStyle = '#fff';
-    cctx.fillRect(0,0,c.width,c.height);
-    cctx.drawImage(img,0,0,c.width,c.height);
-    let barcodeData = c.toDataURL('image/png');
-    let { jsPDF } = window.jspdf;
-    let doc = new jsPDF({orientation:'landscape', unit:'in', format:[1.59, 0.79]});
-    doc.setFillColor(255,255,255);
-    doc.rect(0,0,1.59,0.79,'F');
-    doc.setTextColor(0,0,0);
-    let fsNama = data.nama.length > 20 ? 7 : (data.nama.length > 16 ? 8 : 9);
-    doc.setFont('helvetica','bold');
-    doc.setFontSize(fsNama);
-    doc.text(data.nama, 0.05, 0.16);
-    doc.setFont('helvetica','normal');
-    doc.setFontSize(6);
-    doc.text(data.sub, 0.05, 0.30);
-    doc.setFont('helvetica','bold');
-    doc.setFontSize(11);
-    doc.text(data.harga, 1.54, 0.30, {align:'right'});
-    let yBar = 0.38;
-    if(data.exp){
-      doc.setFont('helvetica','normal');
-      doc.setFontSize(5.5);
-      doc.text(data.exp, 0.05, 0.38);
-      yBar = 0.42;
-    }
-    doc.addImage(barcodeData, 'PNG', 0.10, yBar, 1.39, 0.26);
-    doc.setFontSize(6);
-    doc.text(data.num, 0.795, 0.74, {align:'center'});
-    callback(doc);
-  };
-  img.onerror = function(){ alert('Barcode belum load habis. Tunggu 1 saat, tekan balik.'); };
-  img.src = data.src;
+  let img = new Image(); img.crossOrigin = 'anonymous';
+  img.onload = function(){ let c = document.createElement('canvas'); c.width = img.naturalWidth || 600; c.height = img.naturalHeight || 200; let cctx = c.getContext('2d'); cctx.fillStyle = '#fff'; cctx.fillRect(0,0,c.width,c.height); cctx.drawImage(img,0,0,c.width,c.height); let barcodeData = c.toDataURL('image/png'); let { jsPDF } = window.jspdf; let doc = new jsPDF({orientation:'landscape', unit:'in', format:[1.59, 0.79]}); doc.setFillColor(255,255,255); doc.rect(0,0,1.59,0.79,'F'); doc.setTextColor(0,0,0); let fsNama = data.nama.length > 20 ? 7 : (data.nama.length > 16 ? 8 : 9); doc.setFont('helvetica','bold'); doc.setFontSize(fsNama); doc.text(data.nama, 0.05, 0.16); doc.setFont('helvetica','normal'); doc.setFontSize(6); doc.text(data.sub, 0.05, 0.30); doc.setFont('helvetica','bold'); doc.setFontSize(11); doc.text(data.harga, 1.54, 0.30, {align:'right'}); let yBar = 0.38; if(data.exp){ doc.setFont('helvetica','normal'); doc.setFontSize(5.5); doc.text(data.exp, 0.05, 0.38); yBar = 0.42; } doc.addImage(barcodeData, 'PNG', 0.10, yBar, 1.39, 0.26); doc.setFontSize(6); doc.text(data.num, 0.795, 0.74, {align:'center'}); callback(doc); };
+  img.onerror = function(){ alert('Barcode belum load habis. Tunggu 1 saat, tekan balik.'); }; img.src = data.src;
 }
-function saveHistoryPDF(idx){
-  let data = window._labelHistory[idx];
-  if(!data){ alert('Label ni dah takde'); return; }
-  buildPDFWithData(data, function(doc){ doc.save('label-1.59x0.79-' + data.num + '.pdf'); });
-}
-function saveHistoryPNG(idx){
-  let data = window._labelHistory[idx];
-  if(!data){ alert('Label ni dah takde'); return; }
-  buildPNGWithData(data);
-}
+function saveHistoryPDF(idx){ let data = window._labelHistory[idx]; if(!data){ alert('Label ni dah takde'); return; } buildPDFWithData(data, function(doc){ doc.save('label-1.59x0.79-' + data.num + '.pdf'); }); }
+function saveHistoryPNG(idx){ let data = window._labelHistory[idx]; if(!data){ alert('Label ni dah takde'); return; } buildPNGWithData(data); }
 function buildPNGWithData(data){
-  let W = 646, H = 320;
-  let canvas = document.createElement('canvas');
-  canvas.width = W; canvas.height = H;
-  let ctx = canvas.getContext('2d');
-  ctx.fillStyle = '#fff';
-  ctx.fillRect(0,0,W,H);
-  ctx.fillStyle = '#000';
-  let img = new Image();
-  img.crossOrigin = 'anonymous';
-  img.onload = function(){
-    ctx.textAlign = 'left';
-    let fs = data.nama.length > 20 ? 30 : (data.nama.length > 16 ? 34 : 38);
-    ctx.font = '900 ' + fs + 'px Arial';
-    ctx.fillText(data.nama, 20, 55);
-    ctx.font = '400 24px Arial';
-    ctx.fillText(data.sub, 20, 95);
-    ctx.textAlign = 'right';
-    ctx.font = '900 44px Arial';
-    ctx.fillText(data.harga, 626, 98);
-    if(data.exp){
-      ctx.textAlign = 'left';
-      ctx.font = '400 22px Arial';
-      ctx.fillText(data.exp, 20, 125);
-    }
-    ctx.drawImage(img, 30, 140, 586, 130);
-    ctx.textAlign = 'center';
-    ctx.font = 'bold 26px monospace';
-    ctx.fillText(data.num, 323, 300);
-    canvas.toBlob(function(blob){
-      let a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'label-1.59x0.79-' + data.num + '.png';
-      a.click();
-    }, 'image/png');
-  };
+  let W = 646, H = 320; let canvas = document.createElement('canvas'); canvas.width = W; canvas.height = H; let ctx = canvas.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0,0,W,H); ctx.fillStyle = '#000';
+  let img = new Image(); img.crossOrigin = 'anonymous';
+  img.onload = function(){ ctx.textAlign = 'left'; let fs = data.nama.length > 20 ? 30 : (data.nama.length > 16 ? 34 : 38); ctx.font = '900 ' + fs + 'px Arial'; ctx.fillText(data.nama, 20, 55); ctx.font = '400 24px Arial'; ctx.fillText(data.sub, 20, 95); ctx.textAlign = 'right'; ctx.font = '900 44px Arial'; ctx.fillText(data.harga, 626, 98); if(data.exp){ ctx.textAlign = 'left'; ctx.font = '400 22px Arial'; ctx.fillText(data.exp, 20, 125); } ctx.drawImage(img, 30, 140, 586, 130); ctx.textAlign = 'center'; ctx.font = 'bold 26px monospace'; ctx.fillText(data.num, 323, 300); canvas.toBlob(function(blob){ let a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'label-1.59x0.79-' + data.num + '.png'; a.click(); }, 'image/png'); };
   img.src = data.src;
 }
 
 // Auto-load cloud config bila buka
-(function(){ let u=localStorage.getItem("barcode_sb_url")||""; let k=localStorage.getItem("barcode_sb_key")||""; let ue=document.getElementById("sbUrl"); if(ue) ue.value=u; let ke=document.getElementById("sbKey"); if(ke) ke.value=k; if(u && k){ initSbClient(u,k); loadFromCloud().then(function(){ subscribeCloud(); }); } })();
+(function(){ let u=localStorage.getItem("barcode_sb_url")||""; let k=localStorage.getItem("barcode_sb_key")||""; let ue=document.getElementById("sbUrl"); if(ue) ue.value=u; let ke=document.getElementById("sbKey"); if(ke) ke.value=k; if(u && k){ initSbClient(u,k); loadFromCloud().then(function(){ subscribeCloud(); startAutoSync(); }); } })();
 refreshAll();
 </script>
 <script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.*$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){parent.postMessage({type:"ecto:usercontent-link-click",href:url},"*");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"*");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"*");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"*")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script>
