@@ -59,7 +59,7 @@ button.grey{background:#6c757d}
 .history-actions{display:flex;gap:6px;margin-top:6px}
 .history-actions button{width:auto;padding:6px 10px;font-size:12px;margin:0}
 #printA4{display:none}
-.loyverse-bar{display:flex;align-items:center;gap:8px;border-bottom:1px solid #e5e5e5;padding:10px 2px;background:white;position:sticky;top:0;z-index:7}
+.loyverse-bar{display:flex;align-items:center;gap:8px;border-bottom:1px solid #e5e5e5;padding:10px 2px;background:white;position:sticky;top:0;z-index:5}
 .loyverse-all{flex:1;border:none !important;background:transparent !important;font-size:14px !important;font-weight:400 !important;padding:0 !important;margin:0 !important;box-shadow:none !important;appearance:none;-webkit-appearance:none;cursor:pointer}
 .loyverse-bar .loy-drop{font-size:14px;color:#888;margin-left:-18px;pointer-events:none}
 .loy-icon{width:36px;height:36px;min-width:36px;border:none !important;background:transparent !important;color:#222 !important;font-size:20px !important;padding:0 !important;margin:0 !important;display:flex;align-items:center;justify-content:center;box-shadow:none !important}
@@ -75,8 +75,8 @@ button.grey{background:#6c757d}
 .loy-variant-row .loy-thumb{width:32px;height:32px;min-width:32px;margin-left:40px}
 .loy-expand{font-size:14px;color:#888;margin-left:6px}
 .loy-search-wrap{display:none;margin-top:8px}
-.loy-search-wrap.show{display:block;position:sticky;top:52px;z-index:6;background:#fff;padding:6px 0;margin-top:0}body.search-open .action-bar{display:none !important}
-.cloud-box{border:1px solid #ddd;border-radius:8px;padding:10px;background:#fff;margin-bottom:12px}
+.loy-search-wrap.show{display:block}
+.settings-sheet{position:fixed;left:0;right:0;bottom:0;max-width:480px;margin:0 auto;background:#fff;padding:14px 14px calc(14px + env(safe-area-inset-bottom));border-radius:16px 16px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,0.25);z-index:100;max-height:82vh;overflow-y:auto;box-sizing:border-box;text-align:left}.cloud-box{border:1px solid #ddd;border-radius:8px;padding:10px;background:#fff;margin-bottom:12px}
 .cloud-status{font-size:12px;font-weight:bold;margin-top:6px}
 @media print{
   @page{size:A4;margin:10mm}
@@ -93,16 +93,16 @@ button.grey{background:#6c757d}
   .print-label .label-bottom img{width:96%;height:8.5mm;object-fit:contain;display:block;margin:0 auto;align-self:center}
   .print-label .label-bottom .barcode-num{font-size:6.5px;letter-spacing:0.5px;line-height:1;margin-top:0.4mm;text-align:center;width:100%;align-self:center}
 }
-.selected-info{background:#f8f9fa;border:1px solid #e5e5e5;border-radius:8px;padding:6px 8px;margin-top:0;min-height:0}
+.selected-info{background:#f8f9fa;border:1px solid #e5e5e5;border-radius:10px;padding:12px;margin-top:12px;min-height:58px}
 .selected-info.empty{color:#999;text-align:center;display:flex;align-items:center;justify-content:center;font-size:14px}
-.selected-info .si-row{display:flex;align-items:center;justify-content:space-between;gap:8px}.selected-info .si-nama{font-size:15px;font-weight:900;text-transform:uppercase;line-height:1.2}
-.selected-info .si-meta{font-size:11px;color:#666;margin-top:1px}
-.selected-info .si-harga{font-size:14px;font-weight:900;color:#000;white-space:nowrap}
+.selected-info .si-nama{font-size:17px;font-weight:900;text-transform:uppercase;line-height:1.2}
+.selected-info .si-meta{font-size:14px;color:#666;margin-top:4px}
+.selected-info .si-harga{font-size:16px;font-weight:900;color:#000;margin-top:4px}
 input[readonly]{background:#f0f0f0 !important;color:#666 !important;cursor:not-allowed}
 input:disabled{background:#eee !important;color:#999 !important;cursor:not-allowed}
 .lock-note{font-size:12px;color:#666;margin-top:4px;background:#fff3cd;padding:6px 8px;border-radius:6px}
 .pilih-list{border-top:1px solid #eee !important;border-bottom:1px solid #eee !important;padding:0 !important;max-height:220px !important;overflow-y:auto !important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
-.action-bar{position:fixed;left:0;right:0;bottom:0;background:#fff;padding:6px 10px calc(6px + env(safe-area-inset-bottom));margin:0 auto;max-width:480px;width:100%;box-sizing:border-box;border-top:1px solid #eee;z-index:50;box-shadow:0 -4px 16px rgba(0,0,0,0.08);will-change:bottom}body{padding-bottom:125px}.action-bar label{margin:0 !important;font-size:13px;white-space:nowrap;flex-shrink:0}.berat-row{display:flex;align-items:center;gap:8px;margin-top:6px}.action-bar #kg{flex:1;padding:8px 10px !important;font-size:16px}.action-bar #btnBuat{padding:10px !important;font-size:15px !important;margin-top:6px !important}
+.action-bar{position:sticky;bottom:env(keyboard-inset-height, 0px);background:#fff;padding:10px 0 calc(10px + env(safe-area-inset-bottom));margin:12px -14px -14px -14px;padding-left:14px;padding-right:14px;border-top:1px solid #eee;z-index:50;box-shadow:0 -4px 16px rgba(0,0,0,0.08);will-change:transform}
 .history-item.just-made{outline:2px solid #00c853;outline-offset:2px;background:#e8f5e9}
 .history-item{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 .history-item .label-new{margin:0 auto;align-self:center}
@@ -152,7 +152,8 @@ input:disabled{background:#eee !important;color:#999 !important;cursor:not-allow
 <input type="hidden" id="nama" value="">
 <input type="hidden" id="hargaKg" value="">
 <input type="hidden" id="exp" value="">
-<div class="berat-row"><label>Berat (KG)</label><input id="kg" placeholder="0.000" type="number" step="0.001" inputmode="decimal" enterkeyhint="done" value="" onclick="this.select()" disabled=""></div>
+<label>Berat (KG)</label>
+<input id="kg" placeholder="0.000" type="number" step="0.001" inputmode="decimal" enterkeyhint="done" value="" onfocus="setTimeout(function(){document.getElementById('actionBar').scrollIntoView({behavior:'smooth',block:'end'})},300)" onclick="this.select()" disabled="">
 <button onclick="buat()" id="btnBuat">BUAT BARCODE</button>
 </div>
 </div>
@@ -160,9 +161,10 @@ input:disabled{background:#eee !important;color:#999 !important;cursor:not-allow
   <div id="history"></div>
   <button class="green" onclick="printAllA4()" style="margin-top:10px">PRINT ALL</button>
 </div>
-<div class="box no-print" id="secSettings" style="background:#fafafa">
-  <h3 style="margin:0;display:flex;justify-content:space-between;align-items:center">⚙️ Import Barang <button class="small grey" id="btnToggleSettings" onclick="toggleSettings()" style="width:auto;margin:0">Buka</button></h3>
-  <div id="settingsContent" style="display:none;margin-top:12px">
+<div class="no-print" id="secSettings" style="text-align:center;margin:6px 0 0 0">
+  <button class="small grey" id="btnToggleSettings" onclick="toggleSettings()" style="width:auto;margin:0;padding:8px 16px;font-size:13px;border-radius:20px">⚙️ Setting / Import Barang</button>
+  <div id="settingsContent" class="settings-sheet" style="display:none">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b>⚙️ Setting / Import Barang</b><button class="small grey" onclick="toggleSettings()" style="width:auto;margin:0">✕ Tutup</button></div>
     <div class="cloud-box">
       <div style="font-weight:bold;margin-bottom:6px">☁️ Cloud — Supabase</div>
       <div style="font-size:12px;color:#666;margin-bottom:8px">Kotak ATAS = URL yang start https://...supabase.co — BUKAN link dashboard. Kotak BAWAH = key yang start sb_publishable_... — Jangan terbalik! Ambik dua-dua kat Supabase → Settings → API.</div>
@@ -227,10 +229,10 @@ function renderPilihList(){
   div.innerHTML=out;
 }
 function toggleGroup(p){ if(!window._expandedGroups) window._expandedGroups={}; window._expandedGroups[p]=!window._expandedGroups[p]; renderPilihList(); }
-function toggleLoySearch(){ let w=document.getElementById('loySearchWrap'); if(!w) return; let buka=!w.classList.contains('show'); w.classList.toggle('show', buka); document.body.classList.toggle('search-open', buka); if(buka){ document.getElementById('sec1').scrollIntoView({behavior:'auto',block:'start'}); setTimeout(function(){ let i=document.getElementById('pilihBarang'); if(i) i.focus({preventScroll:true}); },150); } else { let i=document.getElementById('pilihBarang'); if(i) i.blur(); } }
+function toggleLoySearch(){ let w=document.getElementById('loySearchWrap'); if(!w) return; w.classList.toggle('show'); if(w.classList.contains('show')){ let i=document.getElementById('pilihBarang'); if(i) i.focus(); } }
 function lockFields(isLocked){ let kg=document.getElementById('kg'); if(kg) kg.disabled = !isLocked; if(!isLocked){ let expEl=document.getElementById('exp'); if(expEl) expEl.value=''; } }
-function pilihSuggestion(idx){ let it=presets[idx]; selectedIdx=idx; let _w=document.getElementById('loySearchWrap'); if(_w) _w.classList.remove('show'); document.body.classList.remove('search-open'); let pb=document.getElementById('pilihBarang'); if(pb) pb.value=''; document.getElementById('plu').value=it.sku; document.getElementById('nama').value=it.nama; document.getElementById('hargaKg').value=it.harga; let si=document.getElementById('searchInfo'); if(si) si.innerText=''; renderPilihList(); lockFields(true); let info=document.getElementById('selectedInfo'); if(info){ info.classList.remove('empty'); info.innerHTML='<div class="si-row"><div><div class="si-nama">'+it.nama+'</div><div class="si-meta">SKU '+it.sku+(it.kategori?' • '+it.kategori:'')+'</div></div><div class="si-harga">RM'+Number(it.harga).toFixed(2)+'/kg</div></div>'; } let kg=document.getElementById('kg'); kg.value=''; kg.placeholder='0.000'; if(document.activeElement) document.activeElement.blur(); document.getElementById('actionBar').scrollIntoView({behavior:'auto',block:'nearest'}); }
-function clearPilih(){ document.getElementById('loySearchWrap')?.classList.add('show'); document.body.classList.add('search-open'); document.getElementById('pilihBarang').value=''; document.getElementById('btnClearPilih').style.display='none'; selectedIdx=-1; document.getElementById('plu').value=''; document.getElementById('nama').value=''; document.getElementById('hargaKg').value=''; document.getElementById('exp').value=''; lockFields(false); document.getElementById('kg').value=''; document.getElementById('kg').placeholder='Pilih barang dulu...'; let info=document.getElementById('selectedInfo'); if(info){ info.classList.add('empty'); info.innerHTML=''; } renderPilihList(); document.getElementById('pilihBarang').focus(); }
+function pilihSuggestion(idx){ let it=presets[idx]; selectedIdx=idx; let pb=document.getElementById('pilihBarang'); if(pb) pb.value=''; document.getElementById('plu').value=it.sku; document.getElementById('nama').value=it.nama; document.getElementById('hargaKg').value=it.harga; let si=document.getElementById('searchInfo'); if(si) si.innerText=''; renderPilihList(); lockFields(true); let info=document.getElementById('selectedInfo'); if(info){ info.classList.remove('empty'); info.innerHTML='<div class="si-nama">'+it.nama+'</div><div class="si-meta">SKU '+it.sku+(it.kategori?' • '+it.kategori:'')+'</div><div class="si-harga">RM'+Number(it.harga).toFixed(2)+' / kg</div>'; } let kg=document.getElementById('kg'); kg.value=''; kg.placeholder='0.000'; if(document.activeElement) document.activeElement.blur(); document.getElementById('actionBar').scrollIntoView({behavior:'smooth',block:'end'}); }
+function clearPilih(){ document.getElementById('pilihBarang').value=''; document.getElementById('btnClearPilih').style.display='none'; selectedIdx=-1; document.getElementById('plu').value=''; document.getElementById('nama').value=''; document.getElementById('hargaKg').value=''; document.getElementById('exp').value=''; lockFields(false); document.getElementById('kg').value=''; document.getElementById('kg').placeholder='Pilih barang dulu...'; let info=document.getElementById('selectedInfo'); if(info){ info.classList.add('empty'); info.innerHTML=''; } renderPilihList(); document.getElementById('pilihBarang').focus(); }
 function refreshAll(){ localStorage.setItem('barangPresets', JSON.stringify(presets)); renderKategoriFilter(); renderPilihList(); if(window._sbClient){ clearTimeout(window._sbSaveTimer); window._sbSaveTimer=setTimeout(function(){ saveToCloud(true); },1200); } }
 function padamSemua(){ if(!confirm('Betul nak padam SEMUA barang?')) return; presets=[]; selectedIdx=-1; refreshAll(); }
 function parseCSVLine(line,delim){ let out=[],cur='',inQ=false; for(let i=0;i<line.length;i++){ let c=line[i]; if(c=='"'){ if(inQ&&line[i+1]=='"'){cur+='"'; i++;} else inQ=!inQ; } else if(c==delim&&!inQ){ out.push(cur); cur=''; } else cur+=c; } out.push(cur); return out.map(s=>s.trim().replace(/^"|"$/g,'')); }
@@ -282,7 +284,7 @@ async function saveToCloud(silent){ let cl=window._sbClient; if(!cl) return; if(
 async function syncNow(){ let cl=window._sbClient; if(!cl){ await connectCloud(); return; } await saveToCloud(false); await loadFromCloud(); }
 function subscribeCloud(){ let cl=window._sbClient; if(!cl) return; try{ cl.channel('barcode_items_changes').on('postgres_changes',{event:'*',schema:'public',table:'barcode_items'},function(){ loadFromCloud(); }).subscribe(); }catch(e){} }
 function startAutoSync(){ if(window._autoSyncTimer) clearInterval(window._autoSyncTimer); window._autoSyncTimer=setInterval(function(){ if(window._sbClient&&!window._loadingCloud){ loadFromCloud(); } },30000); }
-function toggleSettings(){ let c=document.getElementById("settingsContent"); let b=document.getElementById("btnToggleSettings"); let buka=c.style.display==="none"; c.style.display=buka?"block":"none"; if(b) b.innerText=buka?"Tutup":"Buka"; }
+function toggleSettings(){ let c=document.getElementById("settingsContent"); let buka=c.style.display==="none"; c.style.display=buka?"block":"none"; }
 function printAllA4(){ if(!window._labelHistory||window._labelHistory.length===0){ alert('Buat barcode dulu!'); return; } let pa=document.getElementById('printA4'); pa.innerHTML=''; window._labelHistory.forEach(function(data){ let fs=data.nama.length>20?'7px':(data.nama.length>16?'8px':'9px'); let eh=data.exp?'<div class="label-mid" style="margin-top:0.3mm"><div class="exp">'+data.exp+'</div></div>':''; let div=document.createElement('div'); div.className='print-label'; div.innerHTML='<div class="label-harga">'+data.harga+'</div><div class="label-nama" style="font-size:'+fs+'">'+data.nama+'</div><div class="label-sub">'+data.sub+(data.exp ? ' • '+data.exp : '')+'</div><div class="label-bottom"><img src="'+data.src+'"><div class="barcode-num">'+data.num+'</div></div>'; pa.appendChild(div); }); window.print(); }
 function buildPDFWithData(data,cb){ let img=new Image(); img.crossOrigin='anonymous'; img.onload=function(){ let c=document.createElement('canvas'); c.width=img.naturalWidth||600; c.height=img.naturalHeight||200; let cc=c.getContext('2d'); cc.fillStyle='#fff'; cc.fillRect(0,0,c.width,c.height); cc.drawImage(img,0,0,c.width,c.height); let bd=c.toDataURL('image/jpeg', 0.95); let {jsPDF}=window.jspdf; let doc=new jsPDF({orientation:'landscape',unit:'in',format:[1.59,0.79]}); doc.setFillColor(255,255,255); doc.rect(0,0,1.59,0.79,'F'); doc.setTextColor(0,0,0); let fs=data.nama.length>20?7:(data.nama.length>16?8:9); doc.setFont('helvetica','bold'); doc.setFontSize(13); doc.text(data.harga, 0.795, 0.18, {align:'center'}); doc.setFont('helvetica','bold'); doc.setFontSize(fs); doc.text(data.nama, 0.795, 0.30, {align:'center'}); doc.setFont('helvetica','normal'); doc.setFontSize(6); let subLine = data.sub + (data.exp ? ' • ' + data.exp : ''); doc.text(subLine, 0.795, 0.39, {align:'center'}); doc.addImage(bd,'JPEG',0.12,0.43,1.35,0.22); doc.setFontSize(6); doc.text(data.num,0.795,0.72,{align:'center'}); cb(doc); }; img.onerror=function(){ alert('Barcode belum load habis. Tunggu 1 saat, tekan balik.'); }; img.src=data.src; }
 function saveHistoryPDF(idx){ let d=window._labelHistory[idx]; if(!d){ alert('Label ni dah takde'); return; } buildPDFWithData(d,function(doc){ let fname='label-1.59x0.79-'+d.num+'.pdf'; try{ let blob=doc.output('blob'); let file=new File([blob], fname, {type:'application/pdf'}); if(navigator.canShare && navigator.canShare({files:[file]})){ navigator.share({files:[file], title:fname}).catch(function(e){ doc.save(fname); }); return; } }catch(e){} doc.save(fname); }); }
@@ -294,16 +296,20 @@ lockFields(false);
 refreshAll();
 (function(){
   var bar=document.getElementById('actionBar');
+  var kg=document.getElementById('kg');
   if(!bar||!window.visualViewport) return;
-  var lastKh=0;
   function upd(){
     var vv=window.visualViewport;
     var kh=Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
-    if(Math.abs(kh-lastKh)<5) return;
-    lastKh=kh;
-    bar.style.bottom=(kh>60?kh:0)+'px';
+    if(kh>60){ bar.style.transform='translateY('+(-kh)+'px)'; }
+    else { bar.style.transform=''; }
   }
   window.visualViewport.addEventListener('resize', upd);
+  window.visualViewport.addEventListener('scroll', upd);
+  if(kg){
+    kg.addEventListener('focus', function(){ setTimeout(upd,100); setTimeout(upd,300); });
+    kg.addEventListener('blur', function(){ bar.style.transform=''; });
+  }
 })();
 </script>
 <script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.*$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){parent.postMessage({type:"ecto:usercontent-link-click",href:url},"*");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"*");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"*");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"*")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script>
