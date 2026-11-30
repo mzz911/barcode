@@ -93,16 +93,16 @@ button.grey{background:#6c757d}
   .print-label .label-bottom img{width:96%;height:8.5mm;object-fit:contain;display:block;margin:0 auto;align-self:center}
   .print-label .label-bottom .barcode-num{font-size:6.5px;letter-spacing:0.5px;line-height:1;margin-top:0.4mm;text-align:center;width:100%;align-self:center}
 }
-.selected-info{background:#f8f9fa;border:1px solid #e5e5e5;border-radius:10px;padding:12px;margin-top:12px;min-height:58px}
+.selected-info{background:#f8f9fa;border:1px solid #e5e5e5;border-radius:8px;padding:6px 8px;margin-top:0;min-height:0}
 .selected-info.empty{color:#999;text-align:center;display:flex;align-items:center;justify-content:center;font-size:14px}
-.selected-info .si-nama{font-size:17px;font-weight:900;text-transform:uppercase;line-height:1.2}
-.selected-info .si-meta{font-size:14px;color:#666;margin-top:4px}
-.selected-info .si-harga{font-size:16px;font-weight:900;color:#000;margin-top:4px}
+.selected-info .si-row{display:flex;align-items:center;justify-content:space-between;gap:8px}.selected-info .si-nama{font-size:15px;font-weight:900;text-transform:uppercase;line-height:1.2}
+.selected-info .si-meta{font-size:11px;color:#666;margin-top:1px}
+.selected-info .si-harga{font-size:14px;font-weight:900;color:#000;white-space:nowrap}
 input[readonly]{background:#f0f0f0 !important;color:#666 !important;cursor:not-allowed}
 input:disabled{background:#eee !important;color:#999 !important;cursor:not-allowed}
 .lock-note{font-size:12px;color:#666;margin-top:4px;background:#fff3cd;padding:6px 8px;border-radius:6px}
 .pilih-list{border-top:1px solid #eee !important;border-bottom:1px solid #eee !important;padding:0 !important;max-height:220px !important;overflow-y:auto !important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
-.action-bar{position:fixed;left:0;right:0;bottom:0;background:#fff;padding:10px 14px calc(10px + env(safe-area-inset-bottom));margin:0 auto;max-width:480px;width:100%;box-sizing:border-box;border-top:1px solid #eee;z-index:50;box-shadow:0 -4px 16px rgba(0,0,0,0.08);will-change:bottom}body{padding-bottom:190px}
+.action-bar{position:fixed;left:0;right:0;bottom:0;background:#fff;padding:6px 10px calc(6px + env(safe-area-inset-bottom));margin:0 auto;max-width:480px;width:100%;box-sizing:border-box;border-top:1px solid #eee;z-index:50;box-shadow:0 -4px 16px rgba(0,0,0,0.08);will-change:bottom}body{padding-bottom:125px}.action-bar label{margin:0 !important;font-size:13px;white-space:nowrap;flex-shrink:0}.berat-row{display:flex;align-items:center;gap:8px;margin-top:6px}.action-bar #kg{flex:1;padding:8px 10px !important;font-size:16px}.action-bar #btnBuat{padding:10px !important;font-size:15px !important;margin-top:6px !important}
 .history-item.just-made{outline:2px solid #00c853;outline-offset:2px;background:#e8f5e9}
 .history-item{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 .history-item .label-new{margin:0 auto;align-self:center}
@@ -132,7 +132,7 @@ input:disabled{background:#eee !important;color:#999 !important;cursor:not-allow
 .history-item .label-new .label-sub{font-size:12px !important}
 .history-item .label-new .label-bottom img{height:58px !important}
 .history-item .label-new .label-bottom .barcode-num{font-size:12px !important}
-</style></head><body class="">
+</style></head><body>
 <h2 style="margin:0 0 4px 0">🏷️ Barcode Prepack</h2><p style="margin:0 0 12px 0;color:#666;font-size:13px">Label 40×20 • EAN13 • XP-365B / 4Barcode</p>
 <div class="box" id="sec1">
 <h3 style="margin:0">Pilih Barang</h3>
@@ -152,8 +152,7 @@ input:disabled{background:#eee !important;color:#999 !important;cursor:not-allow
 <input type="hidden" id="nama" value="">
 <input type="hidden" id="hargaKg" value="">
 <input type="hidden" id="exp" value="">
-<label>Berat (KG)</label>
-<input id="kg" placeholder="0.000" type="number" step="0.001" inputmode="decimal" enterkeyhint="done" value="" onclick="this.select()" disabled="">
+<div class="berat-row"><label>Berat (KG)</label><input id="kg" placeholder="0.000" type="number" step="0.001" inputmode="decimal" enterkeyhint="done" value="" onclick="this.select()" disabled=""></div>
 <button onclick="buat()" id="btnBuat">BUAT BARCODE</button>
 </div>
 </div>
@@ -230,7 +229,7 @@ function renderPilihList(){
 function toggleGroup(p){ if(!window._expandedGroups) window._expandedGroups={}; window._expandedGroups[p]=!window._expandedGroups[p]; renderPilihList(); }
 function toggleLoySearch(){ let w=document.getElementById('loySearchWrap'); if(!w) return; let buka=!w.classList.contains('show'); w.classList.toggle('show', buka); document.body.classList.toggle('search-open', buka); if(buka){ document.getElementById('sec1').scrollIntoView({behavior:'auto',block:'start'}); setTimeout(function(){ let i=document.getElementById('pilihBarang'); if(i) i.focus({preventScroll:true}); },150); } else { let i=document.getElementById('pilihBarang'); if(i) i.blur(); } }
 function lockFields(isLocked){ let kg=document.getElementById('kg'); if(kg) kg.disabled = !isLocked; if(!isLocked){ let expEl=document.getElementById('exp'); if(expEl) expEl.value=''; } }
-function pilihSuggestion(idx){ let it=presets[idx]; selectedIdx=idx; let _w=document.getElementById('loySearchWrap'); if(_w) _w.classList.remove('show'); document.body.classList.remove('search-open'); let pb=document.getElementById('pilihBarang'); if(pb) pb.value=''; document.getElementById('plu').value=it.sku; document.getElementById('nama').value=it.nama; document.getElementById('hargaKg').value=it.harga; let si=document.getElementById('searchInfo'); if(si) si.innerText=''; renderPilihList(); lockFields(true); let info=document.getElementById('selectedInfo'); if(info){ info.classList.remove('empty'); info.innerHTML='<div class="si-nama">'+it.nama+'</div><div class="si-meta">SKU '+it.sku+(it.kategori?' • '+it.kategori:'')+'</div><div class="si-harga">RM'+Number(it.harga).toFixed(2)+' / kg</div>'; } let kg=document.getElementById('kg'); kg.value=''; kg.placeholder='0.000'; if(document.activeElement) document.activeElement.blur(); document.getElementById('actionBar').scrollIntoView({behavior:'auto',block:'nearest'}); }
+function pilihSuggestion(idx){ let it=presets[idx]; selectedIdx=idx; let _w=document.getElementById('loySearchWrap'); if(_w) _w.classList.remove('show'); document.body.classList.remove('search-open'); let pb=document.getElementById('pilihBarang'); if(pb) pb.value=''; document.getElementById('plu').value=it.sku; document.getElementById('nama').value=it.nama; document.getElementById('hargaKg').value=it.harga; let si=document.getElementById('searchInfo'); if(si) si.innerText=''; renderPilihList(); lockFields(true); let info=document.getElementById('selectedInfo'); if(info){ info.classList.remove('empty'); info.innerHTML='<div class="si-row"><div><div class="si-nama">'+it.nama+'</div><div class="si-meta">SKU '+it.sku+(it.kategori?' • '+it.kategori:'')+'</div></div><div class="si-harga">RM'+Number(it.harga).toFixed(2)+'/kg</div></div>'; } let kg=document.getElementById('kg'); kg.value=''; kg.placeholder='0.000'; if(document.activeElement) document.activeElement.blur(); document.getElementById('actionBar').scrollIntoView({behavior:'auto',block:'nearest'}); }
 function clearPilih(){ document.getElementById('loySearchWrap')?.classList.add('show'); document.body.classList.add('search-open'); document.getElementById('pilihBarang').value=''; document.getElementById('btnClearPilih').style.display='none'; selectedIdx=-1; document.getElementById('plu').value=''; document.getElementById('nama').value=''; document.getElementById('hargaKg').value=''; document.getElementById('exp').value=''; lockFields(false); document.getElementById('kg').value=''; document.getElementById('kg').placeholder='Pilih barang dulu...'; let info=document.getElementById('selectedInfo'); if(info){ info.classList.add('empty'); info.innerHTML=''; } renderPilihList(); document.getElementById('pilihBarang').focus(); }
 function refreshAll(){ localStorage.setItem('barangPresets', JSON.stringify(presets)); renderKategoriFilter(); renderPilihList(); if(window._sbClient){ clearTimeout(window._sbSaveTimer); window._sbSaveTimer=setTimeout(function(){ saveToCloud(true); },1200); } }
 function padamSemua(){ if(!confirm('Betul nak padam SEMUA barang?')) return; presets=[]; selectedIdx=-1; refreshAll(); }
