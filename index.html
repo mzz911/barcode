@@ -59,7 +59,7 @@ button.grey{background:#6c757d}
 .history-actions{display:flex;gap:6px;margin-top:6px}
 .history-actions button{width:auto;padding:6px 10px;font-size:12px;margin:0}
 #printA4{display:none}
-.loyverse-bar{display:flex;align-items:center;gap:8px;border-bottom:1px solid #e5e5e5;padding:10px 2px;background:white;position:sticky;top:0;z-index:5}
+.loyverse-bar{display:flex;align-items:center;gap:8px;border-bottom:1px solid #e5e5e5;padding:10px 2px;background:white;position:sticky;top:0;z-index:7}
 .loyverse-all{flex:1;border:none !important;background:transparent !important;font-size:14px !important;font-weight:400 !important;padding:0 !important;margin:0 !important;box-shadow:none !important;appearance:none;-webkit-appearance:none;cursor:pointer}
 .loyverse-bar .loy-drop{font-size:14px;color:#888;margin-left:-18px;pointer-events:none}
 .loy-icon{width:36px;height:36px;min-width:36px;border:none !important;background:transparent !important;color:#222 !important;font-size:20px !important;padding:0 !important;margin:0 !important;display:flex;align-items:center;justify-content:center;box-shadow:none !important}
@@ -75,7 +75,7 @@ button.grey{background:#6c757d}
 .loy-variant-row .loy-thumb{width:32px;height:32px;min-width:32px;margin-left:40px}
 .loy-expand{font-size:14px;color:#888;margin-left:6px}
 .loy-search-wrap{display:none;margin-top:8px}
-.loy-search-wrap.show{display:block}
+.loy-search-wrap.show{display:block;position:sticky;top:52px;z-index:6;background:#fff;padding:6px 0;margin-top:0}body.search-open .action-bar{display:none !important}
 .cloud-box{border:1px solid #ddd;border-radius:8px;padding:10px;background:#fff;margin-bottom:12px}
 .cloud-status{font-size:12px;font-weight:bold;margin-top:6px}
 @media print{
@@ -132,7 +132,7 @@ input:disabled{background:#eee !important;color:#999 !important;cursor:not-allow
 .history-item .label-new .label-sub{font-size:12px !important}
 .history-item .label-new .label-bottom img{height:58px !important}
 .history-item .label-new .label-bottom .barcode-num{font-size:12px !important}
-</style></head><body>
+</style></head><body class="">
 <h2 style="margin:0 0 4px 0">🏷️ Barcode Prepack</h2><p style="margin:0 0 12px 0;color:#666;font-size:13px">Label 40×20 • EAN13 • XP-365B / 4Barcode</p>
 <div class="box" id="sec1">
 <h3 style="margin:0">Pilih Barang</h3>
@@ -228,10 +228,10 @@ function renderPilihList(){
   div.innerHTML=out;
 }
 function toggleGroup(p){ if(!window._expandedGroups) window._expandedGroups={}; window._expandedGroups[p]=!window._expandedGroups[p]; renderPilihList(); }
-function toggleLoySearch(){ let w=document.getElementById('loySearchWrap'); if(!w) return; w.classList.toggle('show'); if(w.classList.contains('show')){ let i=document.getElementById('pilihBarang'); if(i) i.focus(); } }
+function toggleLoySearch(){ let w=document.getElementById('loySearchWrap'); if(!w) return; let buka=!w.classList.contains('show'); w.classList.toggle('show', buka); document.body.classList.toggle('search-open', buka); if(buka){ document.getElementById('sec1').scrollIntoView({behavior:'auto',block:'start'}); setTimeout(function(){ let i=document.getElementById('pilihBarang'); if(i) i.focus({preventScroll:true}); },150); } else { let i=document.getElementById('pilihBarang'); if(i) i.blur(); } }
 function lockFields(isLocked){ let kg=document.getElementById('kg'); if(kg) kg.disabled = !isLocked; if(!isLocked){ let expEl=document.getElementById('exp'); if(expEl) expEl.value=''; } }
-function pilihSuggestion(idx){ let it=presets[idx]; selectedIdx=idx; let pb=document.getElementById('pilihBarang'); if(pb) pb.value=''; document.getElementById('plu').value=it.sku; document.getElementById('nama').value=it.nama; document.getElementById('hargaKg').value=it.harga; let si=document.getElementById('searchInfo'); if(si) si.innerText=''; renderPilihList(); lockFields(true); let info=document.getElementById('selectedInfo'); if(info){ info.classList.remove('empty'); info.innerHTML='<div class="si-nama">'+it.nama+'</div><div class="si-meta">SKU '+it.sku+(it.kategori?' • '+it.kategori:'')+'</div><div class="si-harga">RM'+Number(it.harga).toFixed(2)+' / kg</div>'; } let kg=document.getElementById('kg'); kg.value=''; kg.placeholder='0.000'; if(document.activeElement) document.activeElement.blur(); document.getElementById('actionBar').scrollIntoView({behavior:'auto',block:'nearest'}); }
-function clearPilih(){ document.getElementById('pilihBarang').value=''; document.getElementById('btnClearPilih').style.display='none'; selectedIdx=-1; document.getElementById('plu').value=''; document.getElementById('nama').value=''; document.getElementById('hargaKg').value=''; document.getElementById('exp').value=''; lockFields(false); document.getElementById('kg').value=''; document.getElementById('kg').placeholder='Pilih barang dulu...'; let info=document.getElementById('selectedInfo'); if(info){ info.classList.add('empty'); info.innerHTML=''; } renderPilihList(); document.getElementById('pilihBarang').focus(); }
+function pilihSuggestion(idx){ let it=presets[idx]; selectedIdx=idx; let _w=document.getElementById('loySearchWrap'); if(_w) _w.classList.remove('show'); document.body.classList.remove('search-open'); let pb=document.getElementById('pilihBarang'); if(pb) pb.value=''; document.getElementById('plu').value=it.sku; document.getElementById('nama').value=it.nama; document.getElementById('hargaKg').value=it.harga; let si=document.getElementById('searchInfo'); if(si) si.innerText=''; renderPilihList(); lockFields(true); let info=document.getElementById('selectedInfo'); if(info){ info.classList.remove('empty'); info.innerHTML='<div class="si-nama">'+it.nama+'</div><div class="si-meta">SKU '+it.sku+(it.kategori?' • '+it.kategori:'')+'</div><div class="si-harga">RM'+Number(it.harga).toFixed(2)+' / kg</div>'; } let kg=document.getElementById('kg'); kg.value=''; kg.placeholder='0.000'; if(document.activeElement) document.activeElement.blur(); document.getElementById('actionBar').scrollIntoView({behavior:'auto',block:'nearest'}); }
+function clearPilih(){ document.getElementById('loySearchWrap')?.classList.add('show'); document.body.classList.add('search-open'); document.getElementById('pilihBarang').value=''; document.getElementById('btnClearPilih').style.display='none'; selectedIdx=-1; document.getElementById('plu').value=''; document.getElementById('nama').value=''; document.getElementById('hargaKg').value=''; document.getElementById('exp').value=''; lockFields(false); document.getElementById('kg').value=''; document.getElementById('kg').placeholder='Pilih barang dulu...'; let info=document.getElementById('selectedInfo'); if(info){ info.classList.add('empty'); info.innerHTML=''; } renderPilihList(); document.getElementById('pilihBarang').focus(); }
 function refreshAll(){ localStorage.setItem('barangPresets', JSON.stringify(presets)); renderKategoriFilter(); renderPilihList(); if(window._sbClient){ clearTimeout(window._sbSaveTimer); window._sbSaveTimer=setTimeout(function(){ saveToCloud(true); },1200); } }
 function padamSemua(){ if(!confirm('Betul nak padam SEMUA barang?')) return; presets=[]; selectedIdx=-1; refreshAll(); }
 function parseCSVLine(line,delim){ let out=[],cur='',inQ=false; for(let i=0;i<line.length;i++){ let c=line[i]; if(c=='"'){ if(inQ&&line[i+1]=='"'){cur+='"'; i++;} else inQ=!inQ; } else if(c==delim&&!inQ){ out.push(cur); cur=''; } else cur+=c; } out.push(cur); return out.map(s=>s.trim().replace(/^"|"$/g,'')); }
