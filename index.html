@@ -59,7 +59,7 @@ button.grey{background:#6c757d}
 .history-actions{display:flex;gap:6px;margin-top:6px}
 .history-actions button{width:auto;padding:6px 10px;font-size:12px;margin:0}
 #printA4{display:none}
-.loyverse-bar{display:flex;align-items:center;gap:8px;border-bottom:1px solid #e5e5e5;padding:10px 2px;background:white;position:sticky;top:0;z-index:5}
+.loyverse-bar{display:flex;align-items:center;gap:8px;border-bottom:1px solid #e5e5e5;padding:10px 2px;background:white;position:sticky;top:0;z-index:7}
 .loyverse-all{flex:1;border:none !important;background:transparent !important;font-size:14px !important;font-weight:400 !important;padding:0 !important;margin:0 !important;box-shadow:none !important;appearance:none;-webkit-appearance:none;cursor:pointer}
 .loyverse-bar .loy-drop{font-size:14px;color:#888;margin-left:-18px;pointer-events:none}
 .loy-icon{width:36px;height:36px;min-width:36px;border:none !important;background:transparent !important;color:#222 !important;font-size:20px !important;padding:0 !important;margin:0 !important;display:flex;align-items:center;justify-content:center;box-shadow:none !important}
@@ -75,7 +75,7 @@ button.grey{background:#6c757d}
 .loy-variant-row .loy-thumb{width:32px;height:32px;min-width:32px;margin-left:40px}
 .loy-expand{font-size:14px;color:#888;margin-left:6px}
 .loy-search-wrap{display:none;margin-top:8px}
-.loy-search-wrap.show{display:block}
+.loy-search-wrap.show{display:block;position:sticky;top:52px;z-index:6;background:#fff;padding:6px 0;margin-top:0}
 .cloud-box{border:1px solid #ddd;border-radius:8px;padding:10px;background:#fff;margin-bottom:12px}
 .cloud-status{font-size:12px;font-weight:bold;margin-top:6px}
 @media print{
@@ -227,7 +227,7 @@ function renderPilihList(){
   div.innerHTML=out;
 }
 function toggleGroup(p){ if(!window._expandedGroups) window._expandedGroups={}; window._expandedGroups[p]=!window._expandedGroups[p]; renderPilihList(); }
-function toggleLoySearch(){ let w=document.getElementById('loySearchWrap'); if(!w) return; w.classList.toggle('show'); if(w.classList.contains('show')){ let i=document.getElementById('pilihBarang'); if(i) i.focus(); } }
+function toggleLoySearch(){ let w=document.getElementById('loySearchWrap'); if(!w) return; let buka=!w.classList.contains('show'); w.classList.toggle('show', buka); if(buka){ document.getElementById('sec1').scrollIntoView({behavior:'auto',block:'start'}); setTimeout(function(){ let i=document.getElementById('pilihBarang'); if(i) i.focus({preventScroll:true}); },150); } else { let i=document.getElementById('pilihBarang'); if(i) i.blur(); } }
 function lockFields(isLocked){ let kg=document.getElementById('kg'); if(kg) kg.disabled = !isLocked; if(!isLocked){ let expEl=document.getElementById('exp'); if(expEl) expEl.value=''; } }
 function pilihSuggestion(idx){ let it=presets[idx]; selectedIdx=idx; let pb=document.getElementById('pilihBarang'); if(pb) pb.value=''; document.getElementById('plu').value=it.sku; document.getElementById('nama').value=it.nama; document.getElementById('hargaKg').value=it.harga; let si=document.getElementById('searchInfo'); if(si) si.innerText=''; renderPilihList(); lockFields(true); let kg=document.getElementById('kg'); kg.value=''; kg.placeholder='0.000'; document.getElementById('actionBar').scrollIntoView({behavior:'auto',block:'end'}); setTimeout(function(){ kg.focus(); },150); }
 function clearPilih(){ document.getElementById('pilihBarang').value=''; document.getElementById('btnClearPilih').style.display='none'; selectedIdx=-1; document.getElementById('plu').value=''; document.getElementById('nama').value=''; document.getElementById('hargaKg').value=''; document.getElementById('exp').value=''; lockFields(false); document.getElementById('kg').value=''; document.getElementById('kg').placeholder='Pilih barang dulu...'; renderPilihList(); document.getElementById('pilihBarang').focus(); }
