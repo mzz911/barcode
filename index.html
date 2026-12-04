@@ -148,7 +148,7 @@ button.grey{background:#6c757d}
 @media print{
   @page{size:A4;margin:10mm}
   body{background:white;padding:0;margin:0;max-width:none}
-  .box,button,.no-print,h2,p{display:none !important}
+  .box,button,.no-print,h2,p,.loy-search-wrap{display:none !important}
   #printA4{display:grid !important;grid-template-columns:repeat(4, 1fr);gap:4mm 4mm;width:100%}
   .print-label{width:100%;height:20mm;border:0.4mm dashed #999;padding:1.2mm 1.5mm 1mm 1.5mm;box-sizing:border-box;display:flex !important;flex-direction:column;align-items:stretch;overflow:hidden;background:white}
   .print-label .label-nama{font-size:9px;font-weight:900;text-transform:uppercase;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%;flex-shrink:0}
@@ -176,7 +176,7 @@ input:disabled{background:#eee !important;color:#999 !important;cursor:not-allow
 .history-item .history-actions{display:flex;justify-content:center;align-items:center;width:100%}
 .selected-info.empty{display:none}
 .search-info{display:none}
-.history-item .label-new{width:320px !important;max-width:88vw !important;height:158px !important;padding:8px 12px 8px 12px !important;box-shadow:0 2px 8px rgba(0,0,0,0.12)}
+.history-item .label-new{width:72vw !important;max-width:88vw !important;height:158px !important;padding:8px 12px 8px 12px !important;box-shadow:0 2px 8px rgba(0,0,0,0.12)}
 .history-item .label-new .label-nama{font-size:18px !important;text-align:center}
 .history-item .label-new .label-mid{display:flex !important}
 .history-item .label-new .label-mid .sub{font-size:13px !important}
@@ -193,7 +193,7 @@ input:disabled{background:#eee !important;color:#999 !important;cursor:not-allow
 .label-bottom img{width:92% !important;height:6.8mm !important;object-fit:contain;display:block;margin:0 auto;flex-shrink:0}
 .label-bottom .barcode-num{font-size:6px;letter-spacing:0.4px;line-height:1;margin-top:0;text-align:center;width:100%;flex-shrink:0}
 @media print{ .print-label{padding:1mm 1.5mm 0.8mm 1.5mm} .print-label .label-harga{font-size:13px;font-weight:900;line-height:1;text-align:center;width:100%} .print-label .label-nama{font-size:8.5px;text-align:center;margin-top:0.6mm} .print-label .label-sub{font-size:6px;text-align:center;color:#555;width:100%;margin-top:0.4mm} .print-label .label-bottom img{height:6.8mm !important;width:92% !important} .print-label .label-bottom .barcode-num{font-size:6px} }
-.history-item .label-new{width:320px !important;max-width:88vw !important;height:158px !important;padding:8px 12px 8px 12px !important}
+.history-item .label-new{width:72vw !important;max-width:88vw !important;height:158px !important;padding:8px 12px 8px 12px !important}
 .history-item .label-new .label-harga{font-size:26px !important}
 .history-item .label-new .label-nama{font-size:17px !important}
 .history-item .label-new .label-sub{font-size:12px !important}
@@ -201,7 +201,7 @@ input:disabled{background:#eee !important;color:#999 !important;cursor:not-allow
 .history-item .label-new .label-bottom .barcode-num{font-size:12px !important}
 </style></head><body>
 <div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><h2 style="margin:0">Barcode Timbang</h2><div style="display:flex;gap:6px"><button type="button" onclick="openModeKaunter()" style="width:auto;margin:0;padding:0 12px;height:44px;font-size:13px;font-weight:800;background:#6a1b9a;border-radius:22px">🖥️ KAUNTER</button><button type="button" onclick="toggleSettings()" style="width:44px;min-width:44px;height:44px;padding:0;margin:0;font-size:22px;background:#f0f0f0;color:#222;border-radius:50%;display:flex;align-items:center;justify-content:center">⚙️</button></div></div><p style="margin:0 0 12px 0;color:#666;font-size:13px">Label 40x20 - EAN13 - XP-365B / 4Barcode</p>
-<div class="loy-search-wrap" id="loySearchWrap">
+<div class="loy-search-wrap no-print" id="loySearchWrap">
   <div class="search-wrap"><span class="search-icon">🔍</span><input id="pilihBarang" placeholder="Cari" autocomplete="off" oninput="renderPilihList()"><button class="clear-btn" id="btnClearPilih" onclick="clearPilih()" style="display: none;">X</button></div>
 </div>
 <div class="box" id="sec1">
@@ -244,7 +244,7 @@ input:disabled{background:#eee !important;color:#999 !important;cursor:not-allow
         <button class="small grey" onclick="syncNow()" style="flex:1">Sync Sekarang</button>
       </div>
       <button class="small red" onclick="disconnectCloud()" style="margin-top:6px">Putus Cloud</button>
-      <div id="cloudStatus" class="cloud-status" style="color: rgb(211, 47, 47);">Library Supabase tak load.</div>
+      <div id="cloudStatus" class="cloud-status">Belum sambung</div>
       <div style="font-size:11px;color:#888;margin-top:6px">Auto-sync ON: Import kat phone A, phone B auto dapat lepas refresh / 30 saat. Table: barcode_items</div>
     </div>
     <div style="border-top:1px dashed #ccc;padding-top:12px">
