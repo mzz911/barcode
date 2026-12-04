@@ -102,25 +102,8 @@ button.grey{background:#6c757d}
 input[readonly]{background:#f0f0f0 !important;color:#666 !important;cursor:not-allowed}
 input:disabled{background:#eee !important;color:#999 !important;cursor:not-allowed}
 .lock-note{font-size:12px;color:#666;margin-top:4px;background:#fff3cd;padding:6px 8px;border-radius:6px}
-
-/* FIXED SEARCH ATAS + PRINT ALL BAWAH + BARCODE BESAR */
-body{padding-top:0;padding-bottom:78px}
-#sec1{padding-top:0}
-.loyverse-bar{position:fixed;top:0;left:0;right:0;z-index:100;background:#fff;padding:10px 12px;border-bottom:1px solid #eee}
-.loy-search-wrap{position:fixed;top:52px;left:0;right:0;z-index:99;background:#fff;padding:8px 12px;border-bottom:1px solid #eee}
-body.search-open #sec1{padding-top:104px}
-#sec1{padding-top:52px}
-.pilih-list{max-height:220px}
-.history-item{padding:14px}
-.label-preview{width:100%;max-width:100%;min-height:170px;padding:16px 10px}
-.lp-price{font-size:38px !important}
-.lp-name{font-size:24px !important}
-.lp-sub{font-size:16px !important}
-.lp-barcode svg{height:78px !important}
-#printAllFixed{position:fixed;left:0;right:0;bottom:0;z-index:100;background:#fff;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid #eee}
-#printAllFixed button{width:100%;margin:0;font-size:20px;padding:16px}
 </style></head><body>
-<h2 style="margin:0 0 4px 0">🏷️ Barcode Prepack</h2><div id="cloudTopStatus" style="font-size:12px;font-weight:bold;color:#888;margin-bottom:8px">☁️ Cloud: Belum sambung — phone lain data lain</div>
+<h2 style="margin:0 0 4px 0">🏷️ Barcode Prepack</h2><p style="margin:0 0 12px 0;color:#666;font-size:13px">Label 40×20 • EAN13 • XP-365B / 4Barcode</p><div id="cloudTopStatus" style="font-size:12px;font-weight:bold;color:#888;margin-bottom:8px">☁️ Cloud: Belum sambung — phone lain data lain</div>
 <div class="box" id="sec1">
 <h3 style="margin:0">Pilih Barang</h3>
 <div class="loyverse-bar">
@@ -129,25 +112,23 @@ body.search-open #sec1{padding-top:104px}
   <button type="button" class="loy-icon" onclick="toggleLoySearch()" title="Cari">🔍</button>
 </div>
 <div class="loy-search-wrap" id="loySearchWrap">
-  <div class="search-wrap"><span class="search-icon">🔍</span><input id="pilihBarang" placeholder="Cari..." autocomplete="off" oninput="renderPilihList()"><button class="clear-btn" id="btnClearPilih" onclick="clearPilih()" style="display: none;">✕</button></div>
+  <div class="search-wrap"><span class="search-icon">🔍</span><input id="pilihBarang" placeholder="Cari nama / SKU / category..." autocomplete="off" oninput="renderPilihList()"><button class="clear-btn" id="btnClearPilih" onclick="clearPilih()" style="display: none;">✕</button></div>
 </div>
 <div class="search-info" id="searchInfo">3 barang</div>
 <div class="pilih-list" id="pilihList"><div class="loy-row" onclick="pilihSuggestion(1)"><div class="loy-thumb"></div><div class="loy-name"><div class="loy-nama-line">Ikan Jahan</div><div class="loy-sku">SKU 00122</div></div><div class="loy-price">RM22.00</div></div><div class="loy-row" onclick="pilihSuggestion(0)"><div class="loy-thumb"></div><div class="loy-name"><div class="loy-nama-line">TEMBAKAU M</div><div class="loy-sku">SKU 00250</div></div><div class="loy-price">RM250.00</div></div><div class="loy-row" onclick="pilihSuggestion(2)"><div class="loy-thumb"></div><div class="loy-name"><div class="loy-nama-line">TEMBAKAU K</div><div class="loy-sku">SKU 00251</div></div><div class="loy-price">RM250.00</div></div></div>
-
+<div class="lock-note">👆 Pilih barang atas, lepas tu isi <b>Berat je</b>.</div>
 <div id="selectedInfo" class="selected-info empty">Belum pilih barang — pilih dari list atas 👆</div>
 <input type="hidden" id="plu" value="">
 <input type="hidden" id="nama" value="">
 <input type="hidden" id="hargaKg" value="">
 <input type="hidden" id="exp" value="">
-<label>Berat (KG)</label>
-<input id="kg" placeholder="0.000" type="number" step="0.001" value="" onfocus="this.select()" onclick="this.select()" disabled="">
-<label>Harga (RM)</label>
-<input id="hargaRM" placeholder="5.00" type="number" step="0.01" value="" onfocus="this.select()" onclick="this.select()">
+<label>Berat (KG) - Contoh: 0.016 / 0.35</label>
+<input id="kg" placeholder="Pilih barang dulu..." type="number" step="0.001" value="" onfocus="this.select()" onclick="this.select()" disabled="">
 <button onclick="buat()">BUAT BARCODE</button>
 </div>
 <div class="history-wrap no-print" id="historyWrap" style="display:none">
-  
-  <button class="green" onclick="printAllA4()" style="display:none">PRINT ALL</button>
+  <div class="history-title">Label yang dah buat — <span id="historyCount">0</span> keping</div>
+  <button class="green" onclick="printAllA4()" style="margin-top:8px">🖨️ PRINT ALL - A4 (Susun Cun2)</button>
   <div style="font-size:12px;color:#666;margin-top:6px">A4 • 4 sebaris • garisan putus-putus untuk gunting</div>
   <div id="history"></div>
 </div>
@@ -179,7 +160,6 @@ body.search-open #sec1{padding-top:104px}
     </div>
   </div>
 </div>
-<div id="printAllFixed" class="no-print"><button class="green" onclick="printAllA4()">PRINT ALL</button></div>
 <div id="printA4"></div>
 <script>
 let presets = JSON.parse(localStorage.getItem('barangPresets') || 'null');
@@ -249,10 +229,10 @@ function checkDigit(f){ let s=0; for(let i=0;i<12;i++){ let d=parseInt(f[i]); s+
 function buat(){
   let pluRaw=(document.getElementById('plu').value||'').trim(); let nama=(document.getElementById('nama').value||'').trim(); if(!pluRaw||!nama){ alert('Pilih barang dulu dari list atas!'); return; }
   let plu=pluRaw.padStart(5,'0'); let exp=document.getElementById('exp').value.trim();
-  let hargaKg=parseFloat(document.getElementById('hargaKg').value); let hargaRMVal=parseFloat(document.getElementById('hargaRM')?.value||''); let kg=parseFloat(document.getElementById('kg').value); if(!hargaKg){ alert('Masuk harga sekilo dulu!'); return; } let total=0; if(hargaRMVal){ total=Math.round(hargaRMVal*100)/100; kg=Math.round((total/hargaKg)*1000)/1000; } else { if(!kg){ alert('Masuk berat KG dulu! Contoh 0.016'); return; } total=Math.round(kg*hargaKg*100)/100; } let ppppp=String(Math.round(kg*1000)).padStart(5,'0'); let base12='02'+plu+ppppp; let subText=kg.toFixed(3)+'kg x RM'+hargaKg.toFixed(2)+'/kg';
+  let hargaKg=parseFloat(document.getElementById('hargaKg').value); let kg=parseFloat(document.getElementById('kg').value); if(!kg){ alert('Masuk berat KG dulu! Contoh 0.016'); return; } if(!hargaKg){ alert('Masuk harga sekilo dulu!'); return; }
+  let total=Math.round(kg*hargaKg*100)/100; let ppppp=String(Math.round(kg*1000)).padStart(5,'0'); let base12='02'+plu+ppppp; let subText=kg.toFixed(3)+'kg x RM'+hargaKg.toFixed(2)+'/kg';
   let c=checkDigit(base12); let full=base12+c; let hargaText='RM '+total.toFixed(2); let barcodeSrc='https://bwipjs-api.metafloor.com/?bcid=ean13&text='+full+'&scale=3&height=12&includetext=false'; let expText=exp?'exp: '+exp:'';
   if(!window._labelHistory) window._labelHistory=[]; let data={nama:nama,sub:subText,harga:hargaText,exp:expText,num:full,src:barcodeSrc}; window._labelHistory.push(data); addToHistory(data,window._labelHistory.length-1);
-  let hr=document.getElementById('hargaRM'); if(hr) hr.value='';
   let hist=document.getElementById('history'); if(hist&&hist.lastElementChild) hist.lastElementChild.scrollIntoView({behavior:'smooth',block:'center'});
   setTimeout(function(){ let f=document.getElementById('kg'); if(f){ f.focus(); try{f.select();}catch(e){} } },300);
 }
