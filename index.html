@@ -12,26 +12,13 @@
 #btnOrderBaru{width:auto;margin:8px 0 0 0;padding:8px 12px;font-size:13px;font-weight:800;background:#28a745;border-radius:20px}
 #btnHantarOrder{width:100%;margin:8px 0 0 0;background:#6a1b9a;font-weight:800}
 /* KAUNTER - kiri queue, kanan barcode */
-#tabBar{position:sticky;top:0;z-index:200;background:#fff;display:flex;gap:8px;padding:8px 10px;border-bottom:2px solid #111}
-.tab-btn{flex:1;margin:0;padding:12px 0;font-size:15px;font-weight:900;background:#f0f0f0;color:#555;border-radius:10px;position:relative}
-.tab-btn.active{background:#111;color:#fff}
-.tab-badge{position:absolute;top:6px;right:10px;background:#e53935;color:#fff;font-size:11px;font-weight:800;min-width:20px;height:20px;line-height:20px;border-radius:10px;padding:0 5px;display:none}
-.tab-btn.active .tab-badge{background:#fff;color:#e53935}
-#tabDashboard{display:block}
-#dashStats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px}
-.dash-card{background:#fff;border:1.5px solid #ddd;border-radius:10px;padding:10px 8px;text-align:center}
-.dash-card .dc-num{font-size:22px;font-weight:900;line-height:1}
-.dash-card .dc-lbl{font-size:11px;color:#666;margin-top:3px}
-.dash-card.hl{border-color:#007bff;background:#f0f7ff}
-.dash-card.hl2{border-color:#6a1b9a;background:#faf0ff}
-#kaunterView{position:relative;display:none;overflow:visible;background:#fff}
-#kaunterView .kaunter-head{position:sticky;top:52px;background:#fff;z-index:5}
+#kaunterView{position:fixed;inset:0;background:#fff;z-index:9999;display:none;overflow:hidden}
 #kaunterView .kaunter-head{padding:calc(6px + env(safe-area-inset-top)) 12px 6px 12px;border-bottom:1px solid #ddd;display:flex;align-items:center;justify-content:space-between;gap:8px}
 #kaunterView .kaunter-head b{font-size:14px}
 #kaunterView .kaunter-head span{font-size:12px;color:#666;display:block}
 #kaunterView .kaunter-head button{width:auto;margin:0;padding:10px 16px;background:#dc3545}
 #kaunterStatus{font-size:12px;color:#28a745;text-align:center;padding:4px 12px;border-bottom:1px solid #eee}
-.kaunter-body{display:flex;overflow:hidden;min-height:60vh}
+.kaunter-body{display:flex;flex:1;overflow:hidden;height:calc(100% - 62px)}
 #kaunterOrderList{width:132px;min-width:132px;max-width:132px;overflow-y:auto;-webkit-overflow-scrolling:touch;border-right:1px solid #ddd;background:#f8f8f8;padding:8px 6px;display:flex;flex-direction:column;gap:8px}
 .kaunter-tab{width:100%;margin:0;padding:10px 8px;background:#fff;color:#333;border:1.5px solid #ccc;border-radius:10px;text-align:left;box-sizing:border-box}
 .kaunter-tab.active{background:#007bff;color:#fff;border-color:#007bff}
@@ -212,12 +199,67 @@ input:disabled{background:#eee !important;color:#999 !important;cursor:not-allow
 .history-item .label-new .label-sub{font-size:12px !important}
 .history-item .label-new .label-bottom img{height:58px !important}
 .history-item .label-new .label-bottom .barcode-num{font-size:12px !important}
-</style></head><body><div id="tabBar"><button type="button" class="tab-btn active" id="tabBtnDashboard" onclick="switchTab('dashboard')">📊 DASHBOARD</button><button type="button" class="tab-btn" id="tabBtnKaunter" onclick="switchTab('kaunter')">🛒 KAUNTER <span class="tab-badge" id="kaunterBadge" style="display: none;">0</span></button></div>
-
-
-
-
-
+</style></head><body>
+<div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><h2 style="margin:0">Barcode Timbang</h2><div style="display:flex;gap:6px"><button type="button" onclick="openModeKaunter()" style="width:auto;margin:0;padding:0 12px;height:44px;font-size:13px;font-weight:800;background:#6a1b9a;border-radius:22px">🖥️ KAUNTER</button><button type="button" onclick="toggleSettings()" style="width:44px;min-width:44px;height:44px;padding:0;margin:0;font-size:22px;background:#f0f0f0;color:#222;border-radius:50%;display:flex;align-items:center;justify-content:center">⚙️</button></div></div><p style="margin:0 0 12px 0;color:#666;font-size:13px">Label 40x20 - EAN13 - XP-365B / 4Barcode</p>
+<div class="box" id="sec1">
+<h3 style="margin:0">Pilih Barang</h3>
+<div class="loyverse-bar">
+  <select id="filterKategoriPilih" class="loyverse-all" onchange="renderPilihList()"><option value="">All items (0)</option></select>
+  <span class="loy-drop">v</span>
+  <button type="button" class="loy-icon" onclick="toggleLoySearch()" title="Cari">search</button>
+</div>
+<div class="loy-search-wrap" id="loySearchWrap">
+  <div class="search-wrap"><span class="search-icon">search</span><input id="pilihBarang" placeholder="Cari" autocomplete="off" oninput="renderPilihList()"><button class="clear-btn" id="btnClearPilih" onclick="clearPilih()" style="display: none;">X</button></div>
+</div>
+<div class="search-info" id="searchInfo"></div>
+<div class="pilih-list" id="pilihList"><div style="padding:20px;text-align:center;color:#999;font-size:13px">Tak jumpa.</div></div>
+<div class="action-bar" id="actionBar">
+<input type="hidden" id="plu" value="">
+<input type="hidden" id="nama" value="">
+<input type="hidden" id="hargaKg" value="">
+<input type="hidden" id="exp" value="">
+<div class="mode-toggle"><button type="button" id="btnModeBerat" class="active" onclick="setPriceMode(false)">BERAT</button><button type="button" id="btnModeHarga" onclick="setPriceMode(true)">HARGA</button></div>
+<label id="kgLabel">Berat (KG)</label>
+<input id="kg" placeholder="0.000" type="number" step="0.001" inputmode="decimal" enterkeyhint="done" value="" onclick="this.select()" oninput="updatePreview()" disabled="">
+<div id="hargaPreview"><div id="hargaPreviewLabel" style="font-size:12px;color:#666">Kena bayar</div><div id="hargaPreviewBerat" style="font-size:20px;font-weight:800"></div><div id="hargaPreviewGram" style="font-size:13px;color:#333"></div><div id="hargaPreviewLoy" style="font-size:12px;color:#666"></div></div>
+<button onclick="buat()" id="btnBuat">BUAT BARCODE</button>
+</div>
+</div>
+<span id="historyCount" style="display:none">0</span><div class="history-wrap no-print" id="historyWrap" style="display:none">
+  <div id="orderBar"><div class="ob-top"><div><div class="ob-title" id="orderBarTitle">BAKUL SEMASA - ORDER #1</div><div class="ob-sub" id="orderBarSub">0 barang - RM 0.00 - timbang barang customer ni</div></div><button id="btnOrderBaru" onclick="createNewOrder()">BAKUL BARU</button></div><button id="btnHantarOrder" onclick="sendActiveOrder()">🛒 HANTAR BAKUL KE KAUNTER (0 barang)</button></div>
+  <div id="history"></div>
+  <button onclick="openKaunterView()" style="margin-top:10px;background:#6a1b9a">🖥️ BUKA VIEW KAUNTER</button>
+  <button class="green" onclick="printAllA4()" style="margin-top:10px">PRINT ALL</button>
+</div>
+<div class="box no-print" id="secSettings" style="background:#fafafa;display:none">
+  <h3 style="margin:0">Import Barang</h3>
+  <div id="settingsContent" style="display:block;margin-top:12px">
+    <div class="cloud-box">
+      <div style="font-weight:bold;margin-bottom:6px">Cloud - Supabase</div>
+      <div style="font-size:12px;color:#666;margin-bottom:8px">Kotak ATAS = URL yang start https://...supabase.co - BUKAN link dashboard. Kotak BAWAH = key yang start sb_publishable_... - Jangan terbalik! Ambik dua-dua kat Supabase - Settings - API.</div>
+      <label>Supabase URL (https://...supabase.co)</label>
+      <input id="sbUrl" placeholder="https://xxxxx.supabase.co" autocomplete="off">
+      <label>Publishable / Anon Key (sb_publishable_...)</label>
+      <input id="sbKey" placeholder="sb_publishable_... / eyJ..." autocomplete="off" type="password">
+      <div style="display:flex;gap:6px;margin-top:8px">
+        <button class="small green" onclick="connectCloud()" style="flex:1">Sambung Cloud</button>
+        <button class="small grey" onclick="syncNow()" style="flex:1">Sync Sekarang</button>
+      </div>
+      <button class="small red" onclick="disconnectCloud()" style="margin-top:6px">Putus Cloud</button>
+      <div id="cloudStatus" class="cloud-status" style="color: rgb(211, 47, 47);">Library Supabase tak load.</div>
+      <div style="font-size:11px;color:#888;margin-top:6px">Auto-sync ON: Import kat phone A, phone B auto dapat lepas refresh / 30 saat. Table: barcode_items</div>
+    </div>
+    <div style="border-top:1px dashed #ccc;padding-top:12px">
+      <div style="font-weight:bold;margin-bottom:6px">Import dari Loyverse (CSV)</div>
+      <label class="check-row"><input type="checkbox" id="onlyWeight" checked=""> Ambik yang Sold by weight = Y je</label>
+      <label class="check-row"><input type="checkbox" id="onlyAvailable" checked=""> Masuk yang Available for sale = Yes je - Not available jangan masuk</label>
+      <label class="check-row" style="background:#ffe0e0"><input type="checkbox" id="replaceAll" checked=""> Import baru = BUANG semua data lama, ganti dengan CSV baru ni je</label>
+      <input type="file" id="csvFile" accept=".csv,text/csv" onchange="uploadCSV(event)" style="border:none;padding:5px">
+      <div style="display:flex;gap:8px;margin-top:10px"><button class="small red" onclick="padamSemua()">Padam Semua</button></div>
+    </div>
+  </div>
+</div>
+<div id="printA4"></div>
 <script>
 let presets = JSON.parse(localStorage.getItem('barangPresets') || 'null');
 if(!presets){ presets=[]; localStorage.setItem('barangPresets', JSON.stringify(presets)); }
@@ -318,12 +360,6 @@ async function syncNow(){ let cl=window._sbClient; if(!cl){ await connectCloud()
 function subscribeCloud(){ let cl=window._sbClient; if(!cl) return; try{ cl.channel('barcode_items_changes').on('postgres_changes',{event:'*',schema:'public',table:'barcode_items'},function(){ loadFromCloud(); }).subscribe(); }catch(e){} }
 function startAutoSync(){ if(window._autoSyncTimer) clearInterval(window._autoSyncTimer); window._autoSyncTimer=setInterval(function(){ if(window._sbClient&&!window._loadingCloud){ loadFromCloud(); } },30000); }
 function toggleSettings(){ let s=document.getElementById('secSettings'); if(!s) return; let buka=s.style.display==='none'; s.style.display=buka?'block':'none'; if(buka){ s.scrollIntoView({behavior:'smooth',block:'start'}); } }
-/* === TAB DASHBOARD / KAUNTER === */
-function buildTabs(){ if(document.getElementById('tabBar')) return; let bar=document.createElement('div'); bar.id='tabBar'; bar.innerHTML='<button type="button" class="tab-btn active" id="tabBtnDashboard" onclick="switchTab(\'dashboard\')">\uD83D\uDCCA DASHBOARD</button><button type="button" class="tab-btn" id="tabBtnKaunter" onclick="switchTab(\'kaunter\')">\uD83D\uDED2 KAUNTER <span class="tab-badge" id="kaunterBadge">0</span></button>'; let body=document.body; body.insertBefore(bar, body.firstChild); let dash=document.createElement('div'); dash.id='tabDashboard'; let toMove=[]; Array.prototype.forEach.call(body.children, function(el){ if(el.id!=='tabBar' && el.id!=='kaunterView' && el.tagName!=='SCRIPT') toMove.push(el); }); toMove.forEach(function(el){ dash.appendChild(el); }); let kv=document.getElementById('kaunterView'); if(kv) body.insertBefore(dash, kv); else body.appendChild(dash); let stats=document.createElement('div'); stats.id='dashStats'; stats.innerHTML='<div class="dash-card hl"><div class="dc-num" id="statBakulCount">0</div><div class="dc-lbl">Bakul Semasa</div></div><div class="dash-card"><div class="dc-num" id="statBakulTotal">RM 0.00</div><div class="dc-lbl">Total Bakul</div></div><div class="dash-card hl2"><div class="dc-num" id="statQueue">0</div><div class="dc-lbl">Queue Kaunter</div></div>'; dash.insertBefore(stats, dash.firstChild); }
-function renderDashboardStats(){ let bC=document.getElementById('statBakulCount'); let bT=document.getElementById('statBakulTotal'); let q=document.getElementById('statQueue'); if(!bC) return; let o=null; try{ o=getActiveOrder(); }catch(e){} let labels=(o&&o.labels)||[]; let tot=0; labels.forEach(function(d){ let m=String(d.harga||'').replace(/[^0-9.]/g,''); let v=parseFloat(m); if(v) tot+=v; }); bC.innerText=labels.length+' barang'; bT.innerText='RM '+tot.toFixed(2); if(q) q.innerText=(window._kaunterOrders||[]).length+' order'; let badge=document.getElementById('kaunterBadge'); if(badge){ let unread=(window._kaunterOrders||[]).filter(function(x){ return x.unread; }).length; badge.innerText=unread; badge.style.display=unread?'block':'none'; } }
-function switchTab(tab){ buildTabs(); let dash=document.getElementById('tabDashboard'); let kv=document.getElementById('kaunterView'); let bD=document.getElementById('tabBtnDashboard'); let bK=document.getElementById('tabBtnKaunter'); if(tab==='kaunter'){ if(dash) dash.style.display='none'; if(kv) kv.style.display='block'; if(bD) bD.classList.remove('active'); if(bK) bK.classList.add('active'); renderKaunterTabs(); let cur=(window._kaunterOrders||[]).find(function(x){ return x.orderNo===window._selectedKaunterOrder; }); let box=document.getElementById('kaunterList'); if(cur){ renderKaunterLabels(cur.labels, cur.sentAt, cur.orderNo, true); } else if(box){ box.innerHTML='<div class="kaunter-empty">Tekan tab order kat kiri<br>nak view barcode order tu.</div>'; } ensureKaunterChannel(); window.scrollTo(0,0); } else { if(kv) kv.style.display='none'; if(dash) dash.style.display='block'; if(bK) bK.classList.remove('active'); if(bD) bD.classList.add('active'); renderDashboardStats(); window.scrollTo(0,0); } }
-document.addEventListener('DOMContentLoaded', function(){ try{ buildTabs(); renderDashboardStats(); }catch(e){} });
-setTimeout(function(){ try{ buildTabs(); renderDashboardStats(); }catch(e){} },900);
 /* === BAKUL SEMASA - satu customer, satu bakul === */
 function loadTimbangOrders(){ try{ let r=JSON.parse(localStorage.getItem('barcode_timbang_orders')||'[]'); return Array.isArray(r)?r:[]; }catch(e){ return []; } }
 function saveTimbangOrders(){ try{ localStorage.setItem('barcode_timbang_orders', JSON.stringify(window._timbangOrders||[])); }catch(e){} }
@@ -332,7 +368,7 @@ if(!window._timbangOrders.length){ window._timbangOrders=[{orderNo:1,sentAt:0,la
 if(!window._activeOrderNo){ window._activeOrderNo = parseInt(localStorage.getItem('barcode_active_order')||'1',10) || 1; }
 function getActiveOrder(){ let o=(window._timbangOrders||[]).find(function(x){ return x.orderNo===window._activeOrderNo; }); if(!o){ o={orderNo:window._activeOrderNo,sentAt:0,labels:[],sent:false}; window._timbangOrders.push(o); saveTimbangOrders(); } return o; }
 function syncHistoryToActive(){ let o=getActiveOrder(); window._labelHistory=o.labels; }
-function renderOrderBar(){ try{ renderDashboardStats(); }catch(e){}  let title=document.getElementById('orderBarTitle'); let sub=document.getElementById('orderBarSub'); let btn=document.getElementById('btnHantarOrder'); if(!title) return; let o=getActiveOrder(); syncHistoryToActive(); let tot=0; (o.labels||[]).forEach(function(d){ let m=String(d.harga||'').replace(/[^0-9.]/g,''); let v=parseFloat(m); if(v) tot+=v; }); title.innerText='BAKUL SEMASA - ORDER #'+o.orderNo; sub.innerText=(o.labels||[]).length+' barang - RM '+tot.toFixed(2)+' - timbang barang customer ni'; if(btn) btn.innerText='\uD83D\uDED2 HANTAR BAKUL KE KAUNTER ('+(o.labels||[]).length+' barang)'; }
+function renderOrderBar(){ let title=document.getElementById('orderBarTitle'); let sub=document.getElementById('orderBarSub'); let btn=document.getElementById('btnHantarOrder'); if(!title) return; let o=getActiveOrder(); syncHistoryToActive(); let tot=0; (o.labels||[]).forEach(function(d){ let m=String(d.harga||'').replace(/[^0-9.]/g,''); let v=parseFloat(m); if(v) tot+=v; }); title.innerText='BAKUL SEMASA - ORDER #'+o.orderNo; sub.innerText=(o.labels||[]).length+' barang - RM '+tot.toFixed(2)+' - timbang barang customer ni'; if(btn) btn.innerText='\uD83D\uDED2 HANTAR BAKUL KE KAUNTER ('+(o.labels||[]).length+' barang)'; }
 function renderHistoryForActive(){ let hist=document.getElementById('history'); if(!hist) return; hist.innerHTML=''; let o=getActiveOrder(); syncHistoryToActive(); (o.labels||[]).forEach(function(d,i){ addToHistory(d,i); }); let wrap=document.getElementById('historyWrap'); if(wrap) wrap.style.display=(o.labels||[]).length?'block':'none'; renderOrderBar(); }
 function switchOrder(no){ window._activeOrderNo=no; try{ localStorage.setItem('barcode_active_order', String(no)); }catch(e){} renderHistoryForActive(); }
 function createNewOrder(){ let max=0; (window._timbangOrders||[]).forEach(function(x){ if(x.orderNo>max) max=x.orderNo; }); let no=max+1; window._timbangOrders.push({orderNo:no,sentAt:0,labels:[],sent:false}); saveTimbangOrders(); switchOrder(no); }
@@ -349,7 +385,7 @@ function saveKaunterScanned(){ try{ localStorage.setItem('barcode_kaunter_scanne
 if(!window._kaunterScanned) window._kaunterScanned = loadKaunterScanned();
 function scannedCount(orderNo, total){ let arr=window._kaunterScanned[String(orderNo)]||[]; let c=0; for(let i=0;i<total;i++){ if(arr[i]) c++; } return c; }
 function addKaunterOrder(order){ if(!window._kaunterOrders) window._kaunterOrders=[]; let idx=window._kaunterOrders.findIndex(function(o){ return o.orderNo===order.orderNo; }); if(idx>=0){ let wasSel = window._selectedKaunterOrder===order.orderNo; window._kaunterOrders[idx]=order; if(!wasSel) window._kaunterOrders[idx].unread=true; } else { order.unread=true; window._kaunterOrders.unshift(order); } window._kaunterOrders=window._kaunterOrders.slice(0,20); saveKaunterOrders(); }
-function renderKaunterTabs(){ try{ renderDashboardStats(); }catch(e){}  let list=document.getElementById('kaunterOrderList'); let title=document.getElementById('kaunterTitle'); let sub=document.getElementById('kaunterSub'); let st=document.getElementById('kaunterStatus'); if(!list) return; let orders=window._kaunterOrders||[]; if(title) title.innerText='Kaunter - '+orders.length+' order'; if(sub) sub.innerText='Kiri: queue order - Kanan: tekan barcode = dah scan'; if(st) st.innerText = orders.length ? '● '+orders.length+' order dalam queue - tekan tab kat kiri' : '● Menunggu bakul dari phone timbang...'; if(!orders.length){ list.innerHTML='<div class="kaunter-empty" style="padding:16px 6px">Belum ada order.</div>'; return; } list.innerHTML=''; orders.forEach(function(o){ let sc=scannedCount(o.orderNo,(o.labels||[]).length); let tot=(o.labels||[]).length; let status = tot>0 && sc>=tot ? 'SIAP \u2713' : (sc>0 ? 'SCAN '+sc+'/'+tot : 'BARU'); let b=document.createElement('button'); b.className='kaunter-tab'+(window._selectedKaunterOrder===o.orderNo?' active':''); b.type='button'; b.innerHTML='<span class="t-no">ORDER #'+o.orderNo+'</span><span class="t-count">'+tot+' barang</span><span class="t-prog">'+status+'</span><span class="t-time">'+new Date(o.sentAt).toLocaleTimeString('ms-MY')+'</span>'+(o.unread && sc===0?'<span class="t-new">BARU</span>':''); b.onclick=function(){ openKaunterOrder(o.orderNo); }; list.appendChild(b); }); }
+function renderKaunterTabs(){ let list=document.getElementById('kaunterOrderList'); let title=document.getElementById('kaunterTitle'); let sub=document.getElementById('kaunterSub'); let st=document.getElementById('kaunterStatus'); if(!list) return; let orders=window._kaunterOrders||[]; if(title) title.innerText='Kaunter - '+orders.length+' order'; if(sub) sub.innerText='Kiri: queue order - Kanan: tekan barcode = dah scan'; if(st) st.innerText = orders.length ? '● '+orders.length+' order dalam queue - tekan tab kat kiri' : '● Menunggu bakul dari phone timbang...'; if(!orders.length){ list.innerHTML='<div class="kaunter-empty" style="padding:16px 6px">Belum ada order.</div>'; return; } list.innerHTML=''; orders.forEach(function(o){ let sc=scannedCount(o.orderNo,(o.labels||[]).length); let tot=(o.labels||[]).length; let status = tot>0 && sc>=tot ? 'SIAP \u2713' : (sc>0 ? 'SCAN '+sc+'/'+tot : 'BARU'); let b=document.createElement('button'); b.className='kaunter-tab'+(window._selectedKaunterOrder===o.orderNo?' active':''); b.type='button'; b.innerHTML='<span class="t-no">ORDER #'+o.orderNo+'</span><span class="t-count">'+tot+' barang</span><span class="t-prog">'+status+'</span><span class="t-time">'+new Date(o.sentAt).toLocaleTimeString('ms-MY')+'</span>'+(o.unread && sc===0?'<span class="t-new">BARU</span>':''); b.onclick=function(){ openKaunterOrder(o.orderNo); }; list.appendChild(b); }); }
 function openKaunterOrder(orderNo){ let o=(window._kaunterOrders||[]).find(function(x){ return x.orderNo===orderNo; }); if(!o) return; window._selectedKaunterOrder=orderNo; o.unread=false; saveKaunterOrders(); renderKaunterTabs(); renderKaunterLabels(o.labels, o.sentAt, o.orderNo, true); }
 function toggleScanned(orderNo, idx){ let k=String(orderNo); if(!window._kaunterScanned[k]) window._kaunterScanned[k]=[]; window._kaunterScanned[k][idx]=!window._kaunterScanned[k][idx]; saveKaunterScanned(); let o=(window._kaunterOrders||[]).find(function(x){ return x.orderNo===orderNo; }); if(o) renderKaunterLabels(o.labels, o.sentAt, o.orderNo, true); renderKaunterTabs(); }
 function finishKaunterOrder(orderNo){ if(!confirm('Order #'+orderNo+' dah siap scan semua? Padam dari queue?')) return; window._kaunterOrders=(window._kaunterOrders||[]).filter(function(x){ return x.orderNo!==orderNo; }); delete window._kaunterScanned[String(orderNo)]; saveKaunterScanned(); saveKaunterOrders(); if(window._selectedKaunterOrder===orderNo) window._selectedKaunterOrder=0; renderKaunterTabs(); let box=document.getElementById('kaunterList'); if(box) box.innerHTML='<div class="kaunter-empty">Order #'+orderNo+' siap \u2713<br>Tekan order seterusnya kat kiri.</div>'; }
@@ -358,9 +394,9 @@ function getKaunterClient(){ let cl=window._sbClient; if(cl) return cl; try{ let
 function ensureKaunterChannel(){ if(window._kaunterChannel) return window._kaunterChannel; let cl=getKaunterClient(); if(!cl){ return null; } try{ let ch=cl.channel('kaunter-live'); ch.on('broadcast',{event:'labels'},function(msg){ let labels=(msg&&msg.payload&&msg.payload.labels)||[]; let orderNo=(msg&&msg.payload&&msg.payload.orderNo)||0; let sentAt=(msg&&msg.payload&&msg.payload.sentAt)||Date.now(); addKaunterOrder({orderNo:orderNo, sentAt:sentAt, labels:labels}); let v=document.getElementById('kaunterView'); if(v && v.style.display==='block'){ renderKaunterTabs(); let cur=(window._kaunterOrders||[]).find(function(x){ return x.orderNo===window._selectedKaunterOrder; }); if(!cur){ let box=document.getElementById('kaunterList'); if(box) box.innerHTML='<div class="kaunter-empty">Bakul baru dah sampai kat tab kiri.<br>Tekan tab order nak view barcode dia.</div>'; } } }); ch.subscribe(function(status){ let st=document.getElementById('kaunterStatus'); if(st){ let v=document.getElementById('kaunterView'); if(v && v.style.display==='block') st.innerText = status==='SUBSCRIBED' ? '● Sambung - tekan tab kat kiri nak view' : 'Sambung... ('+status+')'; } }); window._kaunterChannel=ch; return ch; }catch(e){ return null; } }
 function sendKaunterLabels(labels){ let ch=ensureKaunterChannel(); if(!ch) return false; try{ setTimeout(function(){ try{ ch.send({type:'broadcast',event:'labels',payload:{labels:labels||[],sentAt:window._lastOrderSentAt||Date.now(),orderNo:window._lastOrderNo||0}}); }catch(e){} },300); return true; }catch(e){ return false; } }
 function openKaunter(){ let o=getActiveOrder(); let list=o.labels||[]; if(!list.length){ alert('Bakul kosong - buat barcode dulu!'); return; } window._lastOrderNo=o.orderNo; window._lastOrderSentAt=Date.now(); o.sentAt=window._lastOrderSentAt; o.sent=true; saveTimbangOrders(); renderOrderBar(); let ok=sendKaunterLabels(list); let sub=document.getElementById('orderBarSub'); if(sub) sub.innerText = ok ? 'BAKUL #'+o.orderNo+' dah hantar ke kaunter \u2713 - bakul baru kat bawah' : 'BAKUL #'+o.orderNo+' tak dapat hantar - kaunter tak sambung lagi'; let btn=document.getElementById('btnHantarOrder'); if(btn){ btn.innerText = ok ? '\u2713 BAKUL #'+o.orderNo+' DAH HANTAR - BAKUL BARU...' : 'TAK DAPAT HANTAR - TRY LAGI'; } if(ok){ setTimeout(function(){ try{ createNewOrder(); let s2=document.getElementById('orderBarSub'); if(s2) s2.innerText='Bakul baru - timbang barang customer seterusnya'; }catch(e){} },600); } else { setTimeout(function(){ try{ renderOrderBar(); }catch(e){} },2000); } }
-function openKaunterView(){ switchTab('kaunter'); }
-function openModeKaunter(){ window._kaunterMode=true; switchTab('kaunter'); }
-function closeKaunter(){ switchTab('dashboard'); }
+function openKaunterView(){ let v=document.getElementById('kaunterView'); if(!v) return; v.style.display='block'; document.body.style.overflow='hidden'; renderKaunterTabs(); let cur=(window._kaunterOrders||[]).find(function(x){ return x.orderNo===window._selectedKaunterOrder; }); let box=document.getElementById('kaunterList'); if(cur){ renderKaunterLabels(cur.labels, cur.sentAt, cur.orderNo, true); } else if(box){ box.innerHTML='<div class="kaunter-empty">Tekan tab order kat kiri<br>nak view barcode order tu.</div>'; } ensureKaunterChannel(); }
+function openModeKaunter(){ window._kaunterMode=true; openKaunterView(); }
+function closeKaunter(){ let v=document.getElementById('kaunterView'); if(v) v.style.display='none'; document.body.style.overflow=''; }
 function printAllA4(){ if(!window._labelHistory||window._labelHistory.length===0){ alert('Buat barcode dulu!'); return; } let pa=document.getElementById('printA4'); pa.innerHTML=''; window._labelHistory.forEach(function(data){ let fs=data.nama.length>20?'7px':(data.nama.length>16?'8px':'9px'); let eh=data.exp?'<div class="label-mid" style="margin-top:0.3mm"><div class="exp">'+data.exp+'</div></div>':''; let div=document.createElement('div'); div.className='print-label'; div.innerHTML='<div class="label-harga">'+data.harga+'</div><div class="label-nama" style="font-size:'+fs+'">'+data.nama+'</div><div class="label-sub">'+data.sub+(data.exp ? ' - '+data.exp : '')+'</div><div class="label-bottom"><img src="'+data.src+'"><div class="barcode-num">'+data.num+'</div></div>'; pa.appendChild(div); }); window.print(); }
 function buildPDFWithData(data,cb){ let img=new Image(); img.crossOrigin='anonymous'; img.onload=function(){ let c=document.createElement('canvas'); c.width=img.naturalWidth||600; c.height=img.naturalHeight||200; let cc=c.getContext('2d'); cc.fillStyle='#fff'; cc.fillRect(0,0,c.width,c.height); cc.drawImage(img,0,0,c.width,c.height); let bd=c.toDataURL('image/jpeg', 0.95); let {jsPDF}=window.jspdf; let doc=new jsPDF({orientation:'landscape',unit:'in',format:[1.59,0.79]}); doc.setFillColor(255,255,255); doc.rect(0,0,1.59,0.79,'F'); doc.setTextColor(0,0,0); let fs=data.nama.length>20?7:(data.nama.length>16?8:9); doc.setFont('helvetica','bold'); doc.setFontSize(13); doc.text(data.harga, 0.795, 0.18, {align:'center'}); doc.setFont('helvetica','bold'); doc.setFontSize(fs); doc.text(data.nama, 0.795, 0.30, {align:'center'}); doc.setFont('helvetica','normal'); doc.setFontSize(6); let subLine = data.sub + (data.exp ? ' - ' + data.exp : ''); doc.text(subLine, 0.795, 0.39, {align:'center'}); doc.addImage(bd,'JPEG',0.12,0.43,1.35,0.22); doc.setFontSize(6); doc.text(data.num,0.795,0.72,{align:'center'}); cb(doc); }; img.onerror=function(){ alert('Barcode belum load habis. Tunggu 1 saat, tekan balik.'); }; img.src=data.src; }
 function saveHistoryPDF(idx){ let d=window._labelHistory[idx]; if(!d){ alert('Label ni dah takde'); return; } buildPDFWithData(d,function(doc){ let fname='label-1.59x0.79-'+d.num+'.pdf'; try{ let blob=doc.output('blob'); let file=new File([blob], fname, {type:'application/pdf'}); if(navigator.canShare && navigator.canShare({files:[file]})){ navigator.share({files:[file], title:fname}).catch(function(e){ doc.save(fname); }); return; } }catch(e){} doc.save(fname); }); }
@@ -393,63 +429,8 @@ async function autoConnectSb(){ try{ let qs=new URLSearchParams(window.location.
 setTimeout(function(){ try{ autoConnectSb(); }catch(e){} },600);
 </script>
 
-<div id="tabDashboard"><div id="dashStats"><div class="dash-card hl"><div class="dc-num" id="statBakulCount">0 barang</div><div class="dc-lbl">Bakul Semasa</div></div><div class="dash-card"><div class="dc-num" id="statBakulTotal">RM 0.00</div><div class="dc-lbl">Total Bakul</div></div><div class="dash-card hl2"><div class="dc-num" id="statQueue">0 order</div><div class="dc-lbl">Queue Kaunter</div></div></div><div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><h2 style="margin:0">Barcode Timbang</h2><div style="display:flex;gap:6px"><button type="button" onclick="openModeKaunter()" style="width:auto;margin:0;padding:0 12px;height:44px;font-size:13px;font-weight:800;background:#6a1b9a;border-radius:22px">🖥️ KAUNTER</button><button type="button" onclick="toggleSettings()" style="width:44px;min-width:44px;height:44px;padding:0;margin:0;font-size:22px;background:#f0f0f0;color:#222;border-radius:50%;display:flex;align-items:center;justify-content:center">⚙️</button></div></div><p style="margin:0 0 12px 0;color:#666;font-size:13px">Label 40x20 - EAN13 - XP-365B / 4Barcode</p><div class="box" id="sec1">
-<h3 style="margin:0">Pilih Barang</h3>
-<div class="loyverse-bar">
-  <select id="filterKategoriPilih" class="loyverse-all" onchange="renderPilihList()"><option value="">All items (0)</option></select>
-  <span class="loy-drop">v</span>
-  <button type="button" class="loy-icon" onclick="toggleLoySearch()" title="Cari">search</button>
-</div>
-<div class="loy-search-wrap" id="loySearchWrap">
-  <div class="search-wrap"><span class="search-icon">search</span><input id="pilihBarang" placeholder="Cari" autocomplete="off" oninput="renderPilihList()"><button class="clear-btn" id="btnClearPilih" onclick="clearPilih()" style="display: none;">X</button></div>
-</div>
-<div class="search-info" id="searchInfo"></div>
-<div class="pilih-list" id="pilihList"><div style="padding:20px;text-align:center;color:#999;font-size:13px">Tak jumpa.</div></div>
-<div class="action-bar" id="actionBar">
-<input type="hidden" id="plu" value="">
-<input type="hidden" id="nama" value="">
-<input type="hidden" id="hargaKg" value="">
-<input type="hidden" id="exp" value="">
-<div class="mode-toggle"><button type="button" id="btnModeBerat" class="active" onclick="setPriceMode(false)">BERAT</button><button type="button" id="btnModeHarga" onclick="setPriceMode(true)">HARGA</button></div>
-<label id="kgLabel">Berat (KG)</label>
-<input id="kg" placeholder="0.000" type="number" step="0.001" inputmode="decimal" enterkeyhint="done" value="" onclick="this.select()" oninput="updatePreview()" disabled="">
-<div id="hargaPreview"><div id="hargaPreviewLabel" style="font-size:12px;color:#666">Kena bayar</div><div id="hargaPreviewBerat" style="font-size:20px;font-weight:800"></div><div id="hargaPreviewGram" style="font-size:13px;color:#333"></div><div id="hargaPreviewLoy" style="font-size:12px;color:#666"></div></div>
-<button onclick="buat()" id="btnBuat">BUAT BARCODE</button>
-</div>
-</div><span id="historyCount" style="display:none">0</span><div class="history-wrap no-print" id="historyWrap" style="display:none">
-  <div id="orderBar"><div class="ob-top"><div><div class="ob-title" id="orderBarTitle">BAKUL SEMASA - ORDER #1</div><div class="ob-sub" id="orderBarSub">0 barang - RM 0.00 - timbang barang customer ni</div></div><button id="btnOrderBaru" onclick="createNewOrder()">BAKUL BARU</button></div><button id="btnHantarOrder" onclick="sendActiveOrder()">🛒 HANTAR BAKUL KE KAUNTER (0 barang)</button></div>
-  <div id="history"></div>
-  <button onclick="openKaunterView()" style="margin-top:10px;background:#6a1b9a">🖥️ BUKA TAB KAUNTER</button>
-  <button class="green" onclick="printAllA4()" style="margin-top:10px">PRINT ALL</button>
-</div><div class="box no-print" id="secSettings" style="background:#fafafa;display:none">
-  <h3 style="margin:0">Import Barang</h3>
-  <div id="settingsContent" style="display:block;margin-top:12px">
-    <div class="cloud-box">
-      <div style="font-weight:bold;margin-bottom:6px">Cloud - Supabase</div>
-      <div style="font-size:12px;color:#666;margin-bottom:8px">Kotak ATAS = URL yang start https://...supabase.co - BUKAN link dashboard. Kotak BAWAH = key yang start sb_publishable_... - Jangan terbalik! Ambik dua-dua kat Supabase - Settings - API.</div>
-      <label>Supabase URL (https://...supabase.co)</label>
-      <input id="sbUrl" placeholder="https://xxxxx.supabase.co" autocomplete="off">
-      <label>Publishable / Anon Key (sb_publishable_...)</label>
-      <input id="sbKey" placeholder="sb_publishable_... / eyJ..." autocomplete="off" type="password">
-      <div style="display:flex;gap:6px;margin-top:8px">
-        <button class="small green" onclick="connectCloud()" style="flex:1">Sambung Cloud</button>
-        <button class="small grey" onclick="syncNow()" style="flex:1">Sync Sekarang</button>
-      </div>
-      <button class="small red" onclick="disconnectCloud()" style="margin-top:6px">Putus Cloud</button>
-      <div id="cloudStatus" class="cloud-status" style="color: rgb(211, 47, 47);">Library Supabase tak load.</div>
-      <div style="font-size:11px;color:#888;margin-top:6px">Auto-sync ON: Import kat phone A, phone B auto dapat lepas refresh / 30 saat. Table: barcode_items</div>
-    </div>
-    <div style="border-top:1px dashed #ccc;padding-top:12px">
-      <div style="font-weight:bold;margin-bottom:6px">Import dari Loyverse (CSV)</div>
-      <label class="check-row"><input type="checkbox" id="onlyWeight" checked=""> Ambik yang Sold by weight = Y je</label>
-      <label class="check-row"><input type="checkbox" id="onlyAvailable" checked=""> Masuk yang Available for sale = Yes je - Not available jangan masuk</label>
-      <label class="check-row" style="background:#ffe0e0"><input type="checkbox" id="replaceAll" checked=""> Import baru = BUANG semua data lama, ganti dengan CSV baru ni je</label>
-      <input type="file" id="csvFile" accept=".csv,text/csv" onchange="uploadCSV(event)" style="border:none;padding:5px">
-      <div style="display:flex;gap:8px;margin-top:10px"><button class="small red" onclick="padamSemua()">Padam Semua</button></div>
-    </div>
-  </div>
-</div><div id="printA4"></div></div><div id="kaunterView">
-  <div class="kaunter-head"><div><b id="kaunterTitle">Kaunter</b><span id="kaunterSub">Kiri: queue - Kanan: tekan barcode = dah scan</span></div><button onclick="switchTab('dashboard')" style="background:#111">Dashboard ←</button></div>
+<div id="kaunterView">
+  <div class="kaunter-head"><div><b id="kaunterTitle">Kaunter</b><span id="kaunterSub">Kiri: queue - Kanan: tekan barcode = dah scan</span></div><button onclick="closeKaunter()">Tutup ×</button></div>
   <div id="kaunterStatus"></div>
   <div class="kaunter-body"><div id="kaunterOrderList"></div><div id="kaunterList"></div></div>
 </div>
