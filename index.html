@@ -1,5 +1,5 @@
 <html lang="ms"><style>* { -webkit-text-size-adjust: 109.00000000000001% !important; }</style><head><style>* { -webkit-text-size-adjust: 109.00000000000001% !important; }
-/* TUNJUK KAUNTER - view multiple kecik, banyak barang nampak sekali */
+/* TUNJUK KAUNTER - view multiple kecik */
 #kaunterView{position:fixed;inset:0;background:#fff;z-index:9999;display:none;overflow-y:auto;-webkit-overflow-scrolling:touch}
 #kaunterView .kaunter-head{position:sticky;top:0;background:#fff;padding:calc(6px + env(safe-area-inset-top)) 12px 6px 12px;border-bottom:1px solid #ddd;display:flex;align-items:center;justify-content:space-between;gap:8px;z-index:2}
 #kaunterView .kaunter-head b{font-size:14px}
@@ -15,11 +15,13 @@
 .kaunter-label .k-num{font-size:12px;letter-spacing:2px;margin-top:2px;font-weight:700}
 .kaunter-label .k-no{font-size:10px;color:#999;margin-bottom:3px}
 
-/* Swipe kiri untuk buang - tak ada button PDF/PNG/Buang dah */
-.history-item{position:relative;overflow:hidden}
-.swipe-inner{position:relative;z-index:2;background:#fff;transition:transform .18s ease;touch-action:pan-y;will-change:transform}
-.swipe-delete{position:absolute;top:0;right:0;bottom:0;width:92px;z-index:1;background:#dc3545;display:flex;align-items:center;justify-content:center}
-.swipe-delete button{width:100%;height:100%;margin:0;padding:0;background:#dc3545;color:#fff;font-size:15px;font-weight:800;border-radius:0;border:0}
+/* Swipe kiri buang - style baru: merah penuh, icon atas + BUANG bawah, tulisan tak potong */
+.history-item{position:relative;overflow:hidden;border-radius:10px}
+.swipe-inner{position:relative;z-index:2;background:#fff;transition:transform .18s ease;touch-action:pan-y;will-change:transform;border-radius:10px}
+.swipe-delete{position:absolute;top:0;right:0;bottom:0;width:110px;z-index:1;background:#e53935;display:flex;align-items:center;justify-content:center;border-radius:0 10px 10px 0;overflow:hidden}
+.swipe-delete button{width:100%;height:100%;margin:0;padding:0 6px;background:#e53935;color:#fff;border:0;border-radius:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;white-space:nowrap;box-sizing:border-box}
+.swipe-delete .sw-icon{font-size:24px;line-height:1}
+.swipe-delete .sw-txt{font-size:13px;font-weight:800;letter-spacing:1.5px;line-height:1}
 </style><style>
 @font-face {
   font-family: "Optimistic";
@@ -321,13 +323,13 @@ function buat(){
   if(!window._labelHistory) window._labelHistory=[]; let data={nama:nama,sub:subText,harga:hargaText,exp:expText,num:full,src:barcodeSrc}; window._labelHistory.push(data); addToHistory(data,window._labelHistory.length-1); if(document.activeElement) document.activeElement.blur();
   let hist=document.getElementById('history'); if(hist&&hist.lastElementChild){ let el=hist.lastElementChild; el.classList.add('just-made'); setTimeout(function(){ el.scrollIntoView({behavior:'smooth',block:'center'}); },120); setTimeout(function(){ el.classList.remove('just-made'); },2500); } let kgEl=document.getElementById('kg'); if(kgEl) kgEl.value=''; updatePreview();
 }
-function addToHistory(data,idx){ let wrap=document.getElementById('historyWrap'); if(wrap) wrap.style.display='block'; let hist=document.getElementById('history'); let ce=document.getElementById('historyCount'); if(ce) ce.innerText=window._labelHistory.length; let fs=data.nama.length>20?'7px':(data.nama.length>16?'8px':'9px'); let eh=data.exp?'<div class="label-mid" style="margin-top:0.3mm"><div class="exp">'+data.exp+'</div></div>':''; let item=document.createElement('div'); item.className='history-item'; item.innerHTML='<div class="swipe-delete"><button onclick="removeHistory(this)">\uD83D\uDDD1\uFE0F Buang</button></div><div class="swipe-inner"><div class="label-new" style="display:flex"><div class="label-harga">'+data.harga+'</div><div class="label-nama" style="font-size:'+fs+'">'+data.nama+'</div><div class="label-sub">'+data.sub+(data.exp ? ' - '+data.exp : '')+'</div><div class="label-bottom"><img src="'+data.src+'"><div class="barcode-num">'+data.num+'</div></div></div></div>'; hist.appendChild(item); swipeInit(); }
+function addToHistory(data,idx){ let wrap=document.getElementById('historyWrap'); if(wrap) wrap.style.display='block'; let hist=document.getElementById('history'); let ce=document.getElementById('historyCount'); if(ce) ce.innerText=window._labelHistory.length; let fs=data.nama.length>20?'7px':(data.nama.length>16?'8px':'9px'); let eh=data.exp?'<div class="label-mid" style="margin-top:0.3mm"><div class="exp">'+data.exp+'</div></div>':''; let item=document.createElement('div'); item.className='history-item'; item.innerHTML='<div class="swipe-delete"><button onclick="removeHistory(this)"><span class="sw-icon">\uD83D\uDDD1\uFE0F</span><span class="sw-txt">BUANG</span></button></div><div class="swipe-inner"><div class="label-new" style="display:flex"><div class="label-harga">'+data.harga+'</div><div class="label-nama" style="font-size:'+fs+'">'+data.nama+'</div><div class="label-sub">'+data.sub+(data.exp ? ' - '+data.exp : '')+'</div><div class="label-bottom"><img src="'+data.src+'"><div class="barcode-num">'+data.num+'</div></div></div></div>'; hist.appendChild(item); swipeInit(); }
 let _swipeItem=null,_swipeInner=null,_swipeX=0,_swipeDX=0,_swipeOpen=null,_swipeMoved=false;
 function swipeCloseAll(except){ document.querySelectorAll('#history .swipe-inner').forEach(function(el){ if(el!==except) el.style.transform=''; }); _swipeOpen=null; }
 function swipeInit(){ let hist=document.getElementById('history'); if(!hist||hist.dataset.swipeOn) return; hist.dataset.swipeOn='1';
   hist.addEventListener('touchstart',function(e){ let inner=e.target.closest('.swipe-inner'); if(!inner) return; _swipeItem=inner.closest('.history-item'); _swipeInner=inner; _swipeX=e.touches[0].clientX; _swipeDX=0; _swipeMoved=false; swipeCloseAll(inner); }, {passive:true});
-  hist.addEventListener('touchmove',function(e){ if(!_swipeInner) return; let dx=e.touches[0].clientX-_swipeX; if(dx<0){ _swipeMoved=true; _swipeDX=Math.max(dx,-92); _swipeInner.style.transform='translateX('+_swipeDX+'px)'; } else if(_swipeDX<0){ _swipeDX=Math.min(0,dx-92); _swipeInner.style.transform='translateX('+_swipeDX+'px)'; } }, {passive:true});
-  hist.addEventListener('touchend',function(){ if(!_swipeInner) return; if(_swipeDX<-45){ _swipeInner.style.transform='translateX(-92px)'; _swipeOpen=_swipeInner; } else { _swipeInner.style.transform=''; _swipeOpen=null; } _swipeInner=null; _swipeDX=0; });
+  hist.addEventListener('touchmove',function(e){ if(!_swipeInner) return; let dx=e.touches[0].clientX-_swipeX; if(dx<0){ _swipeMoved=true; _swipeDX=Math.max(dx,-110); _swipeInner.style.transform='translateX('+_swipeDX+'px)'; } else if(_swipeDX<0){ _swipeDX=Math.min(0,dx-110); _swipeInner.style.transform='translateX('+_swipeDX+'px)'; } }, {passive:true});
+  hist.addEventListener('touchend',function(){ if(!_swipeInner) return; if(_swipeDX<-55){ _swipeInner.style.transform='translateX(-110px)'; _swipeOpen=_swipeInner; } else { _swipeInner.style.transform=''; _swipeOpen=null; } _swipeInner=null; _swipeDX=0; });
   document.addEventListener('click',function(e){ if(!e.target.closest('.history-item') && !e.target.closest('.swipe-delete')) swipeCloseAll(null); });
 }
 function removeHistory(btn){ let item=btn.closest('.history-item'); let hist=document.getElementById('history'); if(!item||!hist) return; let idxInDom=Array.prototype.indexOf.call(hist.children, item); if(window._labelHistory && idxInDom>=0 && idxInDom < window._labelHistory.length){ window._labelHistory.splice(idxInDom,1); } if(item) item.remove(); let ce=document.getElementById('historyCount'); if(ce) ce.innerText=window._labelHistory ? window._labelHistory.length : hist.children.length; if(hist.children.length===0){ let w=document.getElementById('historyWrap'); if(w) w.style.display='none'; } }
