@@ -102,12 +102,6 @@ button.grey{background:#6c757d}
 input[readonly]{background:#f0f0f0 !important;color:#666 !important;cursor:not-allowed}
 input:disabled{background:#eee !important;color:#999 !important;cursor:not-allowed}
 .lock-note{font-size:12px;color:#666;margin-top:4px;background:#fff3cd;padding:6px 8px;border-radius:6px}
-
-/* === Mode Berat / Harga === */
-.mode-toggle{display:flex;gap:6px;margin:12px 0 0 0}
-.mode-toggle button{flex:1;padding:10px;font-size:14px;margin:0;background:#eee;color:#333;border:2px solid #eee}
-.mode-toggle button.active{background:#007bff;color:#fff;border-color:#007bff}
-#labelKg{margin-top:10px}
 </style></head><body>
 <h2 style="margin:0 0 4px 0">🏷️ Barcode Prepack</h2><p style="margin:0 0 12px 0;color:#666;font-size:13px">Label 40×20 • EAN13 • XP-365B / 4Barcode</p><div id="cloudTopStatus" style="font-size:12px;font-weight:bold;color:#888;margin-bottom:8px">☁️ Cloud: Belum sambung — phone lain data lain</div>
 <div class="box" id="sec1">
@@ -122,17 +116,16 @@ input:disabled{background:#eee !important;color:#999 !important;cursor:not-allow
 </div>
 <div class="search-info" id="searchInfo">3 barang</div>
 <div class="pilih-list" id="pilihList"><div class="loy-row" onclick="pilihSuggestion(1)"><div class="loy-thumb"></div><div class="loy-name"><div class="loy-nama-line">Ikan Jahan</div><div class="loy-sku">SKU 00122</div></div><div class="loy-price">RM22.00</div></div><div class="loy-row" onclick="pilihSuggestion(0)"><div class="loy-thumb"></div><div class="loy-name"><div class="loy-nama-line">TEMBAKAU M</div><div class="loy-sku">SKU 00250</div></div><div class="loy-price">RM250.00</div></div><div class="loy-row" onclick="pilihSuggestion(2)"><div class="loy-thumb"></div><div class="loy-name"><div class="loy-nama-line">TEMBAKAU K</div><div class="loy-sku">SKU 00251</div></div><div class="loy-price">RM250.00</div></div></div>
-<div id="selectedInfo" class="selected-info empty" style="display:none"></div>
+<div class="lock-note">👆 Pilih barang atas, lepas tu isi <b>Berat je</b>.</div>
+<div id="selectedInfo" class="selected-info empty">Belum pilih barang — pilih dari list atas 👆</div>
 <input type="hidden" id="plu" value="">
 <input type="hidden" id="nama" value="">
 <input type="hidden" id="hargaKg" value="">
 <input type="hidden" id="exp" value="">
-<div class="mode-toggle">
-  <button type="button" id="btnModeBerat" class="active" onclick="setMode('berat')">⚖️ Berat (KG)</button>
-  <button type="button" id="btnModeHarga" onclick="setMode('harga')">💰 Harga (RM)</button>
-</div>
-<label id="labelKg">Berat (KG) - Contoh: 0.016 / 0.35</label>
+<label>Berat (KG) - Contoh: 0.016 / 0.35</label>
 <input id="kg" placeholder="Pilih barang dulu..." type="number" step="0.001" value="" onfocus="this.select()" onclick="this.select()" disabled="">
+<label>Harga (RM) - ATAU isi sini je, contoh: 5.00</label>
+<input id="hargaRM" placeholder="5.00" type="number" step="0.01" value="" onfocus="this.select()" onclick="this.select()">
 <button onclick="buat()">BUAT BARCODE</button>
 </div>
 <div class="history-wrap no-print" id="historyWrap" style="display:none">
@@ -235,32 +228,13 @@ function uploadCSV(e){
   }; reader.readAsText(file);
 }
 function checkDigit(f){ let s=0; for(let i=0;i<12;i++){ let d=parseInt(f[i]); s+=(i+1)%2==1?d:d*3; } return (10-(s%10))%10; }
-
-function setMode(mode){
-  window._inputMode = mode;
-  let bBerat=document.getElementById('btnModeBerat');
-  let bHarga=document.getElementById('btnModeHarga');
-  let lbl=document.getElementById('labelKg');
-  let kg=document.getElementById('kg');
-  if(bBerat) bBerat.classList.toggle('active', mode==='berat');
-  if(bHarga) bHarga.classList.toggle('active', mode==='harga');
-  if(mode==='harga'){
-    if(lbl) lbl.innerText='Harga (RM) - Contoh: 5.00';
-    if(kg){ kg.placeholder='5.00'; kg.step='0.01'; }
-  } else {
-    if(lbl) lbl.innerText='Berat (KG) - Contoh: 0.016 / 0.35';
-    if(kg){ kg.placeholder='Pilih barang dulu...'; kg.step='0.001'; }
-  }
-  if(kg){ kg.value=''; }
-}
-if(!window._inputMode) window._inputMode='berat';
-
 function buat(){
   let pluRaw=(document.getElementById('plu').value||'').trim(); let nama=(document.getElementById('nama').value||'').trim(); if(!pluRaw||!nama){ alert('Pilih barang dulu dari list atas!'); return; }
   let plu=pluRaw.padStart(5,'0'); let exp=document.getElementById('exp').value.trim();
-  let hargaKg=parseFloat(document.getElementById('hargaKg').value); let inputVal=parseFloat(document.getElementById('kg').value); if(!hargaKg){ alert('Masuk harga sekilo dulu!'); return; } let kg=0; let total=0; if(window._inputMode==='harga'){ if(!inputVal){ alert('Masuk harga RM dulu! Contoh 5.00'); return; } total=Math.round(inputVal*100)/100; kg=Math.round((total/hargaKg)*1000)/1000; if(kg<=0){ alert('Harga terlalu kecil'); return; } } else { if(!inputVal){ alert('Masuk berat KG dulu! Contoh 0.016'); return; } kg=inputVal; total=Math.round(kg*hargaKg*100)/100; } let ppppp=String(Math.round(kg*1000)).padStart(5,'0'); let base12='02'+plu+ppppp; let subText=kg.toFixed(3)+'kg x RM'+hargaKg.toFixed(2)+'/kg';
+  let hargaKg=parseFloat(document.getElementById('hargaKg').value); let hargaRMVal=parseFloat(document.getElementById('hargaRM')?.value||''); let kg=parseFloat(document.getElementById('kg').value); if(!hargaKg){ alert('Masuk harga sekilo dulu!'); return; } let total=0; if(hargaRMVal){ total=Math.round(hargaRMVal*100)/100; kg=Math.round((total/hargaKg)*1000)/1000; } else { if(!kg){ alert('Masuk berat KG dulu! Contoh 0.016'); return; } total=Math.round(kg*hargaKg*100)/100; } let ppppp=String(Math.round(kg*1000)).padStart(5,'0'); let base12='02'+plu+ppppp; let subText=kg.toFixed(3)+'kg x RM'+hargaKg.toFixed(2)+'/kg';
   let c=checkDigit(base12); let full=base12+c; let hargaText='RM '+total.toFixed(2); let barcodeSrc='https://bwipjs-api.metafloor.com/?bcid=ean13&text='+full+'&scale=3&height=12&includetext=false'; let expText=exp?'exp: '+exp:'';
   if(!window._labelHistory) window._labelHistory=[]; let data={nama:nama,sub:subText,harga:hargaText,exp:expText,num:full,src:barcodeSrc}; window._labelHistory.push(data); addToHistory(data,window._labelHistory.length-1);
+  let hr=document.getElementById('hargaRM'); if(hr) hr.value='';
   let hist=document.getElementById('history'); if(hist&&hist.lastElementChild) hist.lastElementChild.scrollIntoView({behavior:'smooth',block:'center'});
   setTimeout(function(){ let f=document.getElementById('kg'); if(f){ f.focus(); try{f.select();}catch(e){} } },300);
 }
