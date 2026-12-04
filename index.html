@@ -1,5 +1,4 @@
-<html lang="ms"><style>* { -webkit-text-size-adjust: 109.00000000000001% !important; }</style><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#14532d"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Barcode"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><style>* { -webkit-text-size-adjust: 109.00000000000001% !important; }
-/* Toggle BERAT/HARGA */
+<html lang="ms"><style>* { -webkit-text-size-adjust: 109.00000000000001% !important; }</style><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#14532d"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Barcode"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><style>/* Toggle BERAT/HARGA */
 .mode-toggle{display:flex;gap:6px;margin-bottom:8px}
 .mode-toggle button{flex:1;margin:0;padding:10px 0;font-size:14px;font-weight:800;background:#eee;color:#666;border-radius:8px}
 .mode-toggle button.active{background:#007bff;color:#fff}
@@ -48,27 +47,6 @@
 .kaunter-label.scanned .k-harga{text-decoration:line-through}
 .kaunter-siap{width:100%;max-width:330px;margin:0;background:#28a745;font-weight:800;padding:12px 0}
 .kaunter-empty{padding:40px 16px;text-align:center;color:#999;font-size:14px;line-height:1.5}
-</style><style>
-@font-face {
-  font-family: "Optimistic";
-  font-style: normal;
-  font-weight: 400 600;
-  font-display: swap;
-  src: url("/fonts/OptimisticAI_VF_Optimized.woff2") format("woff2");
-}
-@font-face {
-  font-family: "Optimistic Mono";
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url("/fonts/OptimisticMono_W_TextRegular.woff2") format("woff2");
-}
-:where(html) {
-  font-family: "Optimistic", system-ui, sans-serif;
-}
-:where(code, pre, kbd, samp) {
-  font-family: "Optimistic Mono", ui-monospace, monospace;
-}
 </style><style>
 @font-face {
   font-family: "Optimistic";
@@ -482,7 +460,8 @@ function syncSentOrdersToKaunter(){ try{ let sent=(window._timbangOrders||[]).fi
 function bunyiOrderBaru(orderNo){ let now=Date.now(); if(window._lastBeepOrder===orderNo && now-(window._lastBeepAt||0)<3000) return; window._lastBeepOrder=orderNo; window._lastBeepAt=now; try{ let ctx=window._audioCtx||(window._audioCtx=new (window.AudioContext||window.webkitAudioContext)()); if(ctx.state==='suspended') ctx.resume(); [0,0.4].forEach(function(dl){ let o=ctx.createOscillator(), g=ctx.createGain(); o.connect(g); g.connect(ctx.destination); o.type='sine'; o.frequency.value=880; g.gain.setValueAtTime(0.0001, ctx.currentTime+dl); g.gain.exponentialRampToValueAtTime(0.5, ctx.currentTime+dl+0.02); g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime+dl+0.25); o.start(ctx.currentTime+dl); o.stop(ctx.currentTime+dl+0.3); }); if(navigator.vibrate) navigator.vibrate([200,100,200]); }catch(e){} }
 async function mintaWakeLock(){ try{ if('wakeLock' in navigator){ window._wakeLock=await navigator.wakeLock.request('screen'); } }catch(e){} }
 document.addEventListener('visibilitychange', function(){ if(document.visibilityState==='visible' && window._kaunterMode){ mintaWakeLock(); } });
-async function getPushVapidPublic(){ try{ let cfg=getSbConfig(); if(!cfg.url||!cfg.key) return ''; let r=await fetch(cfg.url.replace(/\/$/,'')+'/functions/v1/push-order',{method:'GET',headers:{'apikey':cfg.key,'Authorization':'Bearer '+cfg.key}}); let j=await r.json(); return (j&&j.vapidPublic)||''; }catch(e){ return ''; } }
+const FALLBACK_VAPID_PUBLIC='BPyTGsgMEJ_m6ItoeikL6bh4YZEppp_kd8UmrbLkT9KRFgKW9NQEoO59NLhCL9ZmbrQC5ijzxJi3B2PFj7thKEs';
+async function getPushVapidPublic(){ try{ let cfg=getSbConfig(); if(!cfg.url||!cfg.key) return FALLBACK_VAPID_PUBLIC; let r=await fetch(cfg.url.replace(/\/$/,'')+'/functions/v1/push-order',{method:'GET',headers:{'apikey':cfg.key,'Authorization':'Bearer '+cfg.key}}); let j=await r.json(); if(j&&j.vapidPublic) return j.vapidPublic; }catch(e){} return FALLBACK_VAPID_PUBLIC; }
 function urlB64ToU8(s){ s=s.replace(/-/g,'+').replace(/_/g,'/'); while(s.length%4) s+='='; let raw=atob(s), out=new Uint8Array(raw.length); for(let i=0;i<raw.length;i++) out[i]=raw.charCodeAt(i); return out; }
 async function savePushSub(sub){ try{ let j=sub.toJSON(); let cl=getKaunterClient(); if(!cl) return false; let r=await cl.from('barcode_push_subs').upsert({endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,created_at:new Date().toISOString()},{onConflict:'endpoint'}); return !(r&&r.error); }catch(e){ return false; } }
 async function setupPushKaunter(){ try{ if(!('Notification' in window)||!('serviceWorker' in navigator)||!('PushManager' in window)){ alert('Phone ni tak support notification web.'); return; } let perm=Notification.permission; if(perm==='default'){ perm=await Notification.requestPermission(); } if(perm!=='granted'){ alert('Notification tak dibenarkan. Buka Settings phone > Notifications > Safari / PWA kaunter, ON kan.'); return; } let vapid=await getPushVapidPublic(); if(!vapid){ alert('Tak dapat kunci notifikasi dari server. Edge Function push-order dah deploy ke belum?'); return; } let reg=await navigator.serviceWorker.ready; let sub=await reg.pushManager.getSubscription(); if(!sub){ sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:urlB64ToU8(vapid)}); } let ok=await savePushSub(sub); if(!ok){ alert('Simpan subscription gagal. Table barcode_push_subs dah buat ke belum?'); return; } let b=document.getElementById('btnNotifKaunter'); if(b){ b.style.background='#28a745'; b.innerText='🔔 NOTIF ON'; } alert('Notifikasi ON ✓\n\nPhone tidur pun order masuk akan keluar notification. Tekan notification tu terus buka kaunter.'); }catch(e){ alert('Notifikasi gagal: '+((e&&e.message)||e)); } }
