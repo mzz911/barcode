@@ -368,8 +368,8 @@ async function syncLoyverse(){
   try{
     let catMap={};
     try{ let cj=await loyFetch('/categories?limit=250', token); (cj.categories||[]).forEach(function(c){ catMap[c.id||c.category_id]=c.name||c.category_name||''; }); }catch(e){}
-    let items=[], cursor='';
-    for(let pg=0; pg<20; pg++){ let url='/items?limit=250'+(cursor?('&cursor='+encodeURIComponent(cursor)):''); let j=await loyFetch(url, token); (j.items||[]).forEach(function(it){ items.push(it); }); cursor=j.cursor||''; if(!cursor) break; }
+    let items=[], cursor='', lastCursor='__none__', pages=0;
+    for(let pg=0; pg<200; pg++){ let url='/items?limit=250'+(cursor?('&cursor='+encodeURIComponent(cursor)):''); let j=await loyFetch(url, token); (j.items||[]).forEach(function(it){ items.push(it); }); pages++; lastCursor=cursor; cursor=j.cursor||''; if(!cursor||cursor===lastCursor) break; }
     let onlyW=document.getElementById('loyOnlyWeight').checked;
     let onlyA=document.getElementById('loyOnlyAvailable').checked;
     let repAll=document.getElementById('loyReplaceAll').checked;
@@ -396,7 +396,7 @@ async function syncLoyverse(){
       });
     });
     refreshAll();
-    let msg='Sync siap! Tarik '+items.length+' barang dari Loyverse. Tambah baru: '+tambah+' | Update: '+update;
+    let msg='Sync siap! Tarik '+items.length+' barang dari Loyverse ('+pages+' page). Tambah baru: '+tambah+' | Update: '+update;
     if(onlyW) msg+=' | Skip bukan timbang: '+skipW;
     if(onlyA) msg+=' | Skip not available: '+skipA;
     if(skipS) msg+=' | Skip tanpa SKU: '+skipS;
