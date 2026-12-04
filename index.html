@@ -289,7 +289,7 @@ function buat(){
   let plu=pluRaw.padStart(5,'0'); let exp=document.getElementById('exp').value.trim();
   let hargaKg=parseFloat(document.getElementById('hargaKg').value); let kg=parseFloat(document.getElementById('kg').value); if(!kg){ alert(priceMode ? 'Masuk harga' : 'Masuk berat'); return; }
   let total, ppppp, subText;
-  if(priceMode){ total=Math.round(kg*100)/100; ppppp=String(Math.round(kg*100)).padStart(5,'0'); subText='HARGA RM '+total.toFixed(2); }
+  if(priceMode){ if(!hargaKg){ alert('Masuk harga sekilo dulu!'); return; } total=Math.round(kg*100)/100; let beratKg=total/hargaKg; ppppp=String(Math.round(beratKg*1000)).padStart(5,'0'); subText='HARGA RM '+total.toFixed(2)+' = '+beratKg.toFixed(3)+'kg x RM'+hargaKg.toFixed(2); }
   else { if(!hargaKg){ alert('Masuk harga sekilo dulu!'); return; } total=Math.round(kg*hargaKg*100)/100; ppppp=String(Math.round(kg*1000)).padStart(5,'0'); subText=kg.toFixed(3)+'kg x RM'+hargaKg.toFixed(2); }
   let base12='02'+plu+ppppp;
   let c=checkDigit(base12); let full=base12+c; let hargaText='RM '+total.toFixed(2); let barcodeSrc='https://bwipjs-api.metafloor.com/?bcid=ean13&text='+full+'&scale=3&height=12&includetext=false'; let expText=exp?'exp: '+exp:'';
