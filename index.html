@@ -289,10 +289,10 @@ function setMode(isHarga){ priceMode=!!isHarga; let lbl=document.getElementById(
 function buat(){
   let pluRaw=(document.getElementById('plu').value||'').trim(); let nama=(document.getElementById('nama').value||'').trim(); if(!pluRaw||!nama){ alert('Pilih barang'); return; }
   let plu=pluRaw.padStart(5,'0'); let exp=document.getElementById('exp').value.trim();
-  let hargaKg=parseFloat(document.getElementById('hargaKg').value); let kg=parseFloat(document.getElementById('kg').value); if(!kg){ alert(priceMode ? 'Masuk harga' : 'Masuk berat'); return; }
+  let hargaKg=parseFloat(document.getElementById('hargaKg').value); let kg=parseFloat(document.getElementById('kg').value); if(!kg){ alert(priceMode ? 'Masuk harga' : 'Masuk berat'); return; } if(!hargaKg){ alert('Masuk harga sekilo dulu!'); return; }
   let total, ppppp, subText;
-  if(priceMode){ if(!hargaKg){ alert('Masuk harga sekilo dulu!'); return; } total=Math.round(kg*100)/100; let beratKg=total/hargaKg; ppppp=String(Math.round(beratKg*1000)).padStart(5,'0'); subText='HARGA RM '+total.toFixed(2)+' = '+beratKg.toFixed(3)+'kg x RM'+hargaKg.toFixed(2); }
-  else { if(!hargaKg){ alert('Masuk harga sekilo dulu!'); return; } total=Math.round(kg*hargaKg*100)/100; ppppp=String(Math.round(kg*1000)).padStart(5,'0'); subText=kg.toFixed(3)+'kg x RM'+hargaKg.toFixed(2); }
+  if(priceMode){ let beratKg=kg/hargaKg; let gram=Math.round(beratKg*1000); ppppp=String(gram).padStart(5,'0'); total=Math.round(gram/1000*hargaKg*100)/100; subText='HARGA RM '+total.toFixed(2)+' = '+(gram/1000).toFixed(3)+'kg x RM'+hargaKg.toFixed(2); }
+  else { total=Math.round(kg*hargaKg*100)/100; ppppp=String(Math.round(kg*1000)).padStart(5,'0'); subText=kg.toFixed(3)+'kg x RM'+hargaKg.toFixed(2); }
   let base12='02'+plu+ppppp;
   let c=checkDigit(base12); let full=base12+c; let hargaText='RM '+total.toFixed(2); let barcodeSrc='https://bwipjs-api.metafloor.com/?bcid=ean13&text='+full+'&scale=3&height=12&includetext=false'; let expText=exp?'exp: '+exp:'';
   if(!window._labelHistory) window._labelHistory=[]; let data={nama:nama,sub:subText,harga:hargaText,exp:expText,num:full,src:barcodeSrc}; window._labelHistory.push(data); addToHistory(data,window._labelHistory.length-1); if(document.activeElement) document.activeElement.blur();
