@@ -172,7 +172,8 @@ input:disabled{background:#eee !important;color:#999 !important;cursor:not-allow
 <input type="hidden" id="nama" value="">
 <input type="hidden" id="hargaKg" value="">
 <input type="hidden" id="exp" value="">
-<label>Berat (KG)</label>
+<div style="display:flex;gap:6px;margin-bottom:2px"><button type="button" id="btnModeBerat" onclick="setMode(false)" style="flex:1;background:#007bff;margin:0">BERAT</button><button type="button" id="btnModeHarga" onclick="setMode(true)" style="flex:1;background:#6c757d;margin:0">HARGA</button></div>
+<label id="lblKg">Berat (KG)</label>
 <input id="kg" placeholder="0.000" type="number" step="0.001" inputmode="decimal" enterkeyhint="done" value="" onclick="this.select()" disabled="">
 <button onclick="buat()" id="btnBuat">BUAT BARCODE</button>
 </div>
@@ -281,11 +282,16 @@ function uploadCSV(e){
   }; reader.readAsText(file);
 }
 function checkDigit(f){ let s=0; for(let i=0;i<12;i++){ let d=parseInt(f[i]); s+=(i+1)%2==1?d:d*3; } return (10-(s%10))%10; }
+let priceMode=false;
+function setMode(isHarga){ priceMode=!!isHarga; let lbl=document.getElementById('lblKg'); let kg=document.getElementById('kg'); let bB=document.getElementById('btnModeBerat'); let bH=document.getElementById('btnModeHarga'); if(lbl) lbl.innerText = priceMode ? 'Harga (RM)' : 'Berat (KG)'; if(kg){ kg.value=''; kg.placeholder = priceMode ? '0.00' : '0.000'; kg.step = priceMode ? '0.01' : '0.001'; } if(bB) bB.style.background = priceMode ? '#6c757d' : '#007bff'; if(bH) bH.style.background = priceMode ? '#28a745' : '#6c757d'; }
 function buat(){
   let pluRaw=(document.getElementById('plu').value||'').trim(); let nama=(document.getElementById('nama').value||'').trim(); if(!pluRaw||!nama){ alert('Pilih barang'); return; }
   let plu=pluRaw.padStart(5,'0'); let exp=document.getElementById('exp').value.trim();
-  let hargaKg=parseFloat(document.getElementById('hargaKg').value); let kg=parseFloat(document.getElementById('kg').value); if(!kg){ alert('Masuk berat'); return; } if(!hargaKg){ alert('Masuk harga sekilo dulu!'); return; }
-  let total=Math.round(kg*hargaKg*100)/100; let ppppp=String(Math.round(kg*1000)).padStart(5,'0'); let base12='02'+plu+ppppp; let subText=kg.toFixed(3)+'kg x RM'+hargaKg.toFixed(2);
+  let hargaKg=parseFloat(document.getElementById('hargaKg').value); let kg=parseFloat(document.getElementById('kg').value); if(!kg){ alert(priceMode ? 'Masuk harga' : 'Masuk berat'); return; }
+  let total, ppppp, subText;
+  if(priceMode){ total=Math.round(kg*100)/100; ppppp=String(Math.round(kg*100)).padStart(5,'0'); subText='HARGA RM '+total.toFixed(2); }
+  else { if(!hargaKg){ alert('Masuk harga sekilo dulu!'); return; } total=Math.round(kg*hargaKg*100)/100; ppppp=String(Math.round(kg*1000)).padStart(5,'0'); subText=kg.toFixed(3)+'kg x RM'+hargaKg.toFixed(2); }
+  let base12='02'+plu+ppppp;
   let c=checkDigit(base12); let full=base12+c; let hargaText='RM '+total.toFixed(2); let barcodeSrc='https://bwipjs-api.metafloor.com/?bcid=ean13&text='+full+'&scale=3&height=12&includetext=false'; let expText=exp?'exp: '+exp:'';
   if(!window._labelHistory) window._labelHistory=[]; let data={nama:nama,sub:subText,harga:hargaText,exp:expText,num:full,src:barcodeSrc}; window._labelHistory.push(data); addToHistory(data,window._labelHistory.length-1); if(document.activeElement) document.activeElement.blur();
   let hist=document.getElementById('history'); if(hist&&hist.lastElementChild){ let el=hist.lastElementChild; el.classList.add('just-made'); setTimeout(function(){ el.scrollIntoView({behavior:'smooth',block:'center'}); },120); setTimeout(function(){ el.classList.remove('just-made'); },2500); } let kgEl=document.getElementById('kg'); if(kgEl) kgEl.value='';
