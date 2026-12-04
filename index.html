@@ -12,7 +12,7 @@
 #btnHantarOrder{width:100%;margin:10px 0 0 0;padding:12px 0;font-size:15px;background:#6a1b9a;font-weight:800;border-radius:12px}
 /* KAUNTER - kiri queue, kanan barcode */
 #kaunterView{position:fixed;inset:0;background:#fff;z-index:9999;display:none;overflow:hidden}
-#kaunterView .kaunter-head{padding:calc(6px + env(safe-area-inset-top)) 12px 6px 12px;border-bottom:1px solid #ddd;display:flex;align-items:center;justify-content:space-between;gap:8px}
+#kaunterView .kaunter-head{padding:calc(6px + env(safe-area-inset-top)) 12px 6px 12px;border-bottom:1px solid #ddd;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 #kaunterView .kaunter-head b{font-size:14px}
 #kaunterView .kaunter-head span{font-size:12px;color:#666;display:block}
 #kaunterView .kaunter-head button{width:auto;margin:0;padding:8px 12px;background:#dc3545;font-size:13px;white-space:nowrap}
@@ -505,7 +505,7 @@ setTimeout(function(){ try{ autoConnectSb(); }catch(e){} },600);
 </script>
 
 <div id="kaunterView">
-  <div class="kaunter-head"><div><b id="kaunterTitle">Kaunter</b><span id="kaunterSub">Kiri: queue - Kanan: tekan barcode = dah scan</span></div><div style="display:flex;gap:6px"><button id="btnNotifKaunter" onclick="setupPushKaunter()" style="background:#6c757d">🔔 NOTIF</button><button id="btnTestNotif" onclick="testPushNotif()" style="background:#ff9800">🧪 TEST NOTIF</button><button onclick="syncSentOrdersToKaunter(); loadOrdersFromDb(); renderKaunterTabs(); alert('Sync semula siap - tarik dari database')" style="background:#007bff">Sync Semula</button><button onclick="closeKaunter()">Tutup ×</button></div></div>
+  <div class="kaunter-head"><div><b id="kaunterTitle">Kaunter</b><span id="kaunterSub">Kiri: queue - Kanan: tekan barcode = dah scan</span></div><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button id="btnNotifKaunter" onclick="setupPushKaunter()" style="background:#6c757d">🔔 NOTIF</button><button id="btnTestNotif" onclick="testPushNotif()" style="background:#ff9800">🧪 TEST NOTIF</button><button onclick="syncSentOrdersToKaunter(); loadOrdersFromDb(); renderKaunterTabs(); alert('Sync semula siap - tarik dari database')" style="background:#007bff">Sync Semula</button><button onclick="closeKaunter()">Tutup ×</button></div></div>
   <div id="kaunterStatus"></div>
   <div class="kaunter-body"><div id="kaunterOrderList"></div><div id="kaunterList"></div></div>
 </div>
