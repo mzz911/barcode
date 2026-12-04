@@ -226,7 +226,7 @@ input:disabled{background:#eee !important;color:#999 !important;cursor:not-allow
 </div>
 </div>
 <span id="historyCount" style="display:none">0</span><div class="history-wrap no-print" id="historyWrap" style="display:none">
-  <div id="orderBar"><div class="ob-top"><div><div class="ob-label">BAKUL SEMASA</div><div class="ob-title" id="orderBarTitle">ORDER #1</div><div class="ob-sub" id="orderBarSub">0 barang - timbang barang customer ni</div></div><button id="btnOrderBaru" onclick="createNewOrder()">BAKUL BARU</button></div><button id="btnHantarOrder" onclick="sendActiveOrder()">🛒 HANTAR BAKUL KE KAUNTER</button></div>
+  <div id="orderBar"><div class="ob-top"><div><div class="ob-label">BAKUL SEMASA</div><div class="ob-title" id="orderBarTitle">ORDER #1</div><div class="ob-sub" id="orderBarSub">0 barang · RM 0.00</div></div><button id="btnOrderBaru" onclick="createNewOrder()">BAKUL BARU</button></div><button id="btnHantarOrder" onclick="sendActiveOrder()">🛒 HANTAR KE KAUNTER · 0 barang</button></div>
   <div id="history"></div>
   <button class="green" onclick="printAllA4()" style="margin-top:10px">PRINT ALL</button>
 </div>
@@ -347,7 +347,20 @@ function uploadCSV(e){
 }
 function getLoyverseToken(){ let e=document.getElementById('loyToken'); return ((e&&e.value)||localStorage.getItem('barcode_loyverse_token')||'').trim(); }
 function saveLoyverseToken(){ let t=getLoyverseToken(); if(!t){ alert('Paste token dulu'); return; } localStorage.setItem('barcode_loyverse_token', t); let s=document.getElementById('loyStatus'); if(s) s.textContent='Token disimpan kat phone ni. Tekan Sync Sekarang.'; }
-async function loyFetch(path, token){ let r=await fetch('https://api.loyverse.com/v1.0'+path, {headers:{'Authorization':'Bearer '+token,'Accept':'application/json'}}); if(r.status===401) throw new Error('TOKEN_SALAH'); if(!r.ok) throw new Error('LOYVERSE_'+r.status); return await r.json(); }
+async function loyFetch(path, token){
+  let sbUrl=(localStorage.getItem('barcode_sb_url')||'').replace(/\/$/,'');
+  let sbKey=localStorage.getItem('barcode_sb_key')||'';
+  if(sbUrl && sbKey){
+    let r=await fetch(sbUrl+'/functions/v1/loyverse-proxy', {method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer '+sbKey,'apikey':sbKey,'x-loyverse-token':token}, body: JSON.stringify({path:path})});
+    if(r.status===401) throw new Error('TOKEN_SALAH');
+    if(!r.ok) throw new Error('PROXY_'+r.status);
+    return await r.json();
+  }
+  let r=await fetch('https://api.loyverse.com/v1.0'+path, {headers:{'Authorization':'Bearer '+token,'Accept':'application/json'}});
+  if(r.status===401) throw new Error('TOKEN_SALAH');
+  if(!r.ok) throw new Error('LOYVERSE_'+r.status);
+  return await r.json();
+}
 async function syncLoyverse(){
   let token=getLoyverseToken(); if(!token){ alert('Paste token Loyverse dulu kat kotak atas, tekan Simpan Token.'); return; }
   localStorage.setItem('barcode_loyverse_token', token);
@@ -394,7 +407,8 @@ async function syncLoyverse(){
   }catch(e){
     let m=(e&&e.message)||'';
     if(m==='TOKEN_SALAH'){ if(st) st.textContent='Token salah / dah expired. Buat token baru kat Loyverse, paste balik.'; alert('Token salah / dah expired.\n\nBuat token baru kat Loyverse (Integrations - Access Tokens), paste balik kat sini.'); }
-    else if(e instanceof TypeError){ if(st) st.textContent='Browser block panggilan terus ke Loyverse (CORS). Nanti lalu Edge Function.'; alert('Browser block panggilan terus ke Loyverse (CORS).\n\nNanti aku buat lalu Supabase Edge Function.'); }
+    else if(e instanceof TypeError){ if(st) st.textContent='Tak dapat hubungi Edge Function. Dah deploy ke belum?'; alert('Tak dapat hubungi Edge Function.\n\nCheck: Edge Function loyverse-proxy dah deploy kat Supabase ke belum?'); }
+    else if(m.indexOf('PROXY_')===0){ if(st) st.textContent='Edge Function error: '+m+'. Kalau PROXY_401, offkan Verify JWT kat function settings.'; alert('Edge Function error: '+m+'\n\nKalau PROXY_401: pergi Supabase - Edge Functions - loyverse-proxy - offkan Verify JWT, lepas tu Sync balik.'); }
     else { if(st) st.textContent='Sync gagal: '+m; alert('Sync gagal: '+m); }
   }
 }
