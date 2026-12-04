@@ -226,7 +226,7 @@ input:disabled{background:#eee !important;color:#999 !important;cursor:not-allow
 </div>
 </div>
 <span id="historyCount" style="display:none">0</span><div class="history-wrap no-print" id="historyWrap" style="display:none">
-  <div id="orderBar"><div class="ob-top"><div><div class="ob-label">BAKUL SEMASA</div><div class="ob-title" id="orderBarTitle">ORDER #1</div><div class="ob-sub" id="orderBarSub">0 barang · RM 0.00</div></div><button id="btnOrderBaru" onclick="createNewOrder()">BAKUL BARU</button></div><button id="btnHantarOrder" onclick="sendActiveOrder()">🛒 HANTAR KE KAUNTER · 0 barang</button></div>
+  <div id="orderBar"><div class="ob-top"><div><div class="ob-label">BAKUL SEMASA</div><div class="ob-title" id="orderBarTitle">ORDER #1</div><div class="ob-sub" id="orderBarSub">0 barang - timbang barang customer ni</div></div><button id="btnOrderBaru" onclick="createNewOrder()">BAKUL BARU</button></div><button id="btnHantarOrder" onclick="sendActiveOrder()">🛒 HANTAR BAKUL KE KAUNTER</button></div>
   <div id="history"></div>
   <button class="green" onclick="printAllA4()" style="margin-top:10px">PRINT ALL</button>
 </div>
@@ -255,6 +255,21 @@ input:disabled{background:#eee !important;color:#999 !important;cursor:not-allow
       <label class="check-row" style="background:#ffe0e0"><input type="checkbox" id="replaceAll" checked=""> Import baru = BUANG semua data lama, ganti dengan CSV baru ni je</label>
       <input type="file" id="csvFile" accept=".csv,text/csv" onchange="uploadCSV(event)" style="border:none;padding:5px">
       <div style="display:flex;gap:8px;margin-top:10px"><button class="small red" onclick="padamSemua()">Padam Semua</button></div>
+    </div>
+    <div style="border-top:1px dashed #ccc;padding-top:12px;margin-top:12px">
+      <div style="font-weight:bold;margin-bottom:6px">Sync dari Loyverse (API) - Tak Payah CSV</div>
+      <div style="font-size:12px;color:#666;margin-bottom:8px">Token buat kat Loyverse Back Office - Integrations - Access Tokens. Token simpan kat phone ni je, tak masuk dalam kod app.</div>
+      <label>Loyverse Access Token</label>
+      <input id="loyToken" placeholder="Paste token dari Loyverse" autocomplete="off" type="password">
+      <label class="check-row"><input type="checkbox" id="loyOnlyWeight" checked=""> Ambik yang Sold by weight je</label>
+      <label class="check-row"><input type="checkbox" id="loyOnlyAvailable" checked=""> Masuk yang Available for sale je</label>
+      <label class="check-row" style="background:#ffe0e0"><input type="checkbox" id="loyReplaceAll"> Sync baru = BUANG semua data lama, ganti dengan Loyverse baru ni je</label>
+      <div style="display:flex;gap:6px;margin-top:8px">
+        <button class="small green" onclick="saveLoyverseToken()" style="flex:1">Simpan Token</button>
+        <button class="small green" onclick="syncLoyverse()" style="flex:1">Sync Sekarang</button>
+      </div>
+      <div id="loyStatus" class="cloud-status">Belum pernah sync</div>
+      <div style="font-size:11px;color:#888;margin-top:6px">Harga master kat Loyverse. Tukar harga kat Loyverse, tekan Sync Sekarang, phone lain dapat lepas refresh / 30 saat.</div>
     </div>
   </div>
 </div>
@@ -299,7 +314,8 @@ function toggleGroup(p){ if(!window._expandedGroups) window._expandedGroups={}; 
 function toggleLoySearch(){ let w=document.getElementById('loySearchWrap'); if(!w) return; let buka=!w.classList.contains('show'); w.classList.toggle('show', buka); document.body.classList.toggle('search-open', buka); if(buka){ document.getElementById('sec1').scrollIntoView({behavior:'auto',block:'start'}); setTimeout(function(){ let i=document.getElementById('pilihBarang'); if(i) i.focus({preventScroll:true}); },150); } else { let i=document.getElementById('pilihBarang'); if(i) i.blur(); } }
 function lockFields(isLocked){ let kg=document.getElementById('kg'); if(kg) kg.disabled = !isLocked; if(!isLocked){ let expEl=document.getElementById('exp'); if(expEl) expEl.value=''; } }
 function pilihSuggestion(idx){ let it=presets[idx]; selectedIdx=idx; let _w=document.getElementById('loySearchWrap'); if(_w) _w.classList.remove('show'); document.body.classList.remove('search-open'); let pb=document.getElementById('pilihBarang'); if(pb) pb.value=''; document.getElementById('plu').value=it.sku; document.getElementById('nama').value=it.nama; document.getElementById('hargaKg').value=it.harga; let si=document.getElementById('searchInfo'); if(si) si.innerText=''; renderPilihList(); lockFields(true); let kg=document.getElementById('kg'); kg.value=''; updateModeUI(); updatePreview(); let pb2=document.getElementById('pilihBarang'); if(pb2) pb2.blur(); if(kg){ kg.disabled=false; kg.focus(); try{ kg.select(); }catch(e){} } document.getElementById('actionBar').scrollIntoView({behavior:'auto',block:'end'}); if(kg){ kg.focus(); try{ kg.select(); }catch(e){} } }
-function clearPilih(){ document.getElementById('pilihBarang').value=''; document.getElementById('btnClearPilih').style.display='none'; selectedIdx=-1; document.getElementById('plu').value=''; document.getElementById('nama').value=''; document.getElementById('hargaKg').value=''; document.getElementById('exp').value=''; lockFields(false); document.getElementById('kg').value=''; document.getElementById('kg').placeholder='Pilih barang dulu...'; renderPilihList(); document.getElementById('pilihBarang').focus(); }
+function clearPilih(){ document.getElementById('pilihBarang').value=''; document.getElementById('btnClearPilih').style.display='none'; selectedIdx=-1; document.getElementById('plu').value=''; document.getElementById('nama').value=''; document.getElementById('hargaKg').value=''; document.getElementById('exp').value=''; (function(){ let t=localStorage.getItem('barcode_loyverse_token')||''; let e=document.getElementById('loyToken'); if(e) e.value=t; let l=localStorage.getItem('barcode_loyverse_last')||''; let s=document.getElementById('loyStatus'); if(s&&l) s.textContent='Last sync: '+l; })();
+lockFields(false); document.getElementById('kg').value=''; document.getElementById('kg').placeholder='Pilih barang dulu...'; renderPilihList(); document.getElementById('pilihBarang').focus(); }
 function refreshAll(){ localStorage.setItem('barangPresets', JSON.stringify(presets)); renderKategoriFilter(); renderPilihList(); if(window._sbClient){ clearTimeout(window._sbSaveTimer); window._sbSaveTimer=setTimeout(function(){ saveToCloud(true); },1200); } }
 function padamSemua(){ if(!confirm('Betul nak padam SEMUA barang?')) return; presets=[]; selectedIdx=-1; refreshAll(); }
 function parseCSVLine(line,delim){ let out=[],cur='',inQ=false; for(let i=0;i<line.length;i++){ let c=line[i]; if(c=='"'){ if(inQ&&line[i+1]=='"'){cur+='"'; i++;} else inQ=!inQ; } else if(c==delim&&!inQ){ out.push(cur); cur=''; } else cur+=c; } out.push(cur); return out.map(s=>s.trim().replace(/^"|"$/g,'')); }
@@ -328,6 +344,59 @@ function uploadCSV(e){
     refreshAll(); document.getElementById('csvFile').value='';
     let msg='Siap!'+(replaceAll?'\nData lama '+oldCount+' barang dah BUANG, ganti dengan yang baru.':'\nData lama dikekalkan.'); msg+='\nTotal group: '+groups.length+'\nTambah baru: '+tambah+'\nUpdate: '+update+'\nVariant masuk: '+vm; if(cv) msg+='\nContoh variant: '+cv; if(vt>0) msg+='\nVariant TAK jumpa nama: '+vt+'\nContoh: '+ct; if(onlyWeight){ msg+='\nSkip Sold by weight N: '+skipN+' group'; msg+='\nSkip Sold by weight Blank: '+skipB+' group'; } if(onlyAvailable){ if(idxAvail<0) msg+='\nColumn Available for sale tak jumpa'; else { msg+='\nSkip group Not Available: '+skipAG+' group'; msg+='\nSkip variant Not Available: '+skipAV+' row'; } } if(cs) msg+='\nContoh skip: '+cs; if(csa) msg+='\nContoh skip Not Available: '+csa; msg+='\nTotal sekarang: '+presets.length+' barang'; msg+='\nCategory: '+getAllKategori().join(', '); if(window._sbClient) msg+='\n\nAuto-sync ke cloud...'; alert(msg);
   }; reader.readAsText(file);
+}
+function getLoyverseToken(){ let e=document.getElementById('loyToken'); return ((e&&e.value)||localStorage.getItem('barcode_loyverse_token')||'').trim(); }
+function saveLoyverseToken(){ let t=getLoyverseToken(); if(!t){ alert('Paste token dulu'); return; } localStorage.setItem('barcode_loyverse_token', t); let s=document.getElementById('loyStatus'); if(s) s.textContent='Token disimpan kat phone ni. Tekan Sync Sekarang.'; }
+async function loyFetch(path, token){ let r=await fetch('https://api.loyverse.com/v1.0'+path, {headers:{'Authorization':'Bearer '+token,'Accept':'application/json'}}); if(r.status===401) throw new Error('TOKEN_SALAH'); if(!r.ok) throw new Error('LOYVERSE_'+r.status); return await r.json(); }
+async function syncLoyverse(){
+  let token=getLoyverseToken(); if(!token){ alert('Paste token Loyverse dulu kat kotak atas, tekan Simpan Token.'); return; }
+  localStorage.setItem('barcode_loyverse_token', token);
+  let st=document.getElementById('loyStatus'); if(st) st.textContent='Tengah tarik dari Loyverse...';
+  try{
+    let catMap={};
+    try{ let cj=await loyFetch('/categories?limit=250', token); (cj.categories||[]).forEach(function(c){ catMap[c.id||c.category_id]=c.name||c.category_name||''; }); }catch(e){}
+    let items=[], cursor='';
+    for(let pg=0; pg<20; pg++){ let url='/items?limit=250'+(cursor?('&cursor='+encodeURIComponent(cursor)):''); let j=await loyFetch(url, token); (j.items||[]).forEach(function(it){ items.push(it); }); cursor=j.cursor||''; if(!cursor) break; }
+    let onlyW=document.getElementById('loyOnlyWeight').checked;
+    let onlyA=document.getElementById('loyOnlyAvailable').checked;
+    let repAll=document.getElementById('loyReplaceAll').checked;
+    if(repAll){ presets=[]; if(window._sbClient){ try{ await window._sbClient.from('barcode_items').delete().neq('sku','__none__'); }catch(e){} } }
+    let tambah=0, update=0, skipW=0, skipA=0, skipS=0;
+    items.forEach(function(it){
+      if(onlyW && !it.sold_by_weight){ skipW++; return; }
+      let kat=catMap[it.category_id]||'';
+      (it.variants||[]).forEach(function(v){
+        let stores=v.stores||[];
+        if(onlyA && stores.length>0){ let anyAvail=stores.some(function(s){ return s.available_for_sale!==false; }); if(!anyAvail){ skipA++; return; } }
+        let kod=String(v.sku||it.handle||'').trim();
+        let digits=kod.replace(/\D/g,'');
+        if(!digits){ skipS++; return; }
+        let sku=digits.padStart(5,'0').slice(-5);
+        let vParts=[v.option1_value, v.option2_value, v.option3_value].filter(function(x){ return x && String(x).trim() && String(x).toLowerCase()!=='default'; });
+        let nama=it.item_name||'';
+        if(vParts.length){ let vn=vParts.join(' - '); if(vn.toLowerCase()!==nama.toLowerCase()) nama=nama+' - '+vn; }
+        let harga=0;
+        if(stores.length){ let st0=stores.find(function(s){ return s.price!==undefined && s.price!==null; })||stores[0]; harga=parseFloat(st0.price)||0; }
+        let ex=presets.findIndex(function(pp){ return pp.sku===sku; });
+        if(ex>=0){ presets[ex]={sku:sku,nama:nama,harga:harga,kategori:kat}; update++; }
+        else { presets.push({sku:sku,nama:nama,harga:harga,kategori:kat}); tambah++; }
+      });
+    });
+    refreshAll();
+    let msg='Sync siap! Tarik '+items.length+' barang dari Loyverse. Tambah baru: '+tambah+' | Update: '+update;
+    if(onlyW) msg+=' | Skip bukan timbang: '+skipW;
+    if(onlyA) msg+=' | Skip not available: '+skipA;
+    if(skipS) msg+=' | Skip tanpa SKU: '+skipS;
+    msg+=' | Total sekarang: '+presets.length+' barang';
+    if(st) st.textContent=msg;
+    localStorage.setItem('barcode_loyverse_last', new Date().toLocaleString('ms-MY'));
+    alert(msg);
+  }catch(e){
+    let m=(e&&e.message)||'';
+    if(m==='TOKEN_SALAH'){ if(st) st.textContent='Token salah / dah expired. Buat token baru kat Loyverse, paste balik.'; alert('Token salah / dah expired.\n\nBuat token baru kat Loyverse (Integrations - Access Tokens), paste balik kat sini.'); }
+    else if(e instanceof TypeError){ if(st) st.textContent='Browser block panggilan terus ke Loyverse (CORS). Nanti lalu Edge Function.'; alert('Browser block panggilan terus ke Loyverse (CORS).\n\nNanti aku buat lalu Supabase Edge Function.'); }
+    else { if(st) st.textContent='Sync gagal: '+m; alert('Sync gagal: '+m); }
+  }
 }
 function checkDigit(f){ let s=0; for(let i=0;i<12;i++){ let d=parseInt(f[i]); s+=(i+1)%2==1?d:d*3; } return (10-(s%10))%10; }
 let priceMode=false;
