@@ -1,0 +1,16 @@
+{
+  "name": "Kaunter",
+  "short_name": "Kaunter",
+  "description": "Kaunter sahaja - terima order barcode",
+  "start_url": "kaunter.html?mode=kaunter",
+  "scope": ".",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#6a1b9a",
+  "theme_color": "#6a1b9a",
+  "icons": [
+    { "src": "kaunter-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "kaunter-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "kaunter-icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
