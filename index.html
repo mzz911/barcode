@@ -586,7 +586,7 @@ function renderDashboardStats(){
 function updateKaunterBadge(){
   try{
     var q=[]; try{ q=JSON.parse(localStorage.getItem('barcode_kaunter_orders')||'[]'); }catch(e){ q=[]; }
-    var n=q.filter(function(o){ return o.unread; }).length; // badge kira order BELUM BUKA je, yg dah buka tak kira
+    var n=q.length; // badge = jumlah order dalam queue, bukan unread
     var b=document.getElementById('tabKaunterBadge');
     if(b){ b.style.display=n>0?'block':'none'; b.innerText=n; // tunjuk nombor sebenar, tak cap 9+ }
   }catch(e){}
