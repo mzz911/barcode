@@ -203,7 +203,7 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 <div class="dash-stats">
 <div class="dash-stat"><b id="dsQueue">0 order</b><span>QUEUE KAUNTER</span><span class="ds-rm" id="dsQueueRm">RM 0.00</span></div>
 <div class="dash-stat"><b id="dsBakul">0 barang</b><span>BAKUL SEMASA</span><span class="ds-rm" id="dsBakulRm">RM 0.00</span></div>
-<div class="dash-stat" onclick="syncLoyverse(false)" style="cursor:pointer" title="Tekan untuk sync Loyverse"><b id="dsBarang">0 barang</b><span>BARANG LOYVERSE</span><span id="dsSync">Belum sync</span><span style="font-size:10px;color:#007bff">🔄 Tekan untuk sync</span></div>
+<div class="dash-stat" onclick="toggleLoySync()" style="cursor:pointer" title="Tekan untuk sync Loyverse"><b id="dsBarang">0 barang</b><span>BARANG LOYVERSE</span><span id="dsSync">Belum sync</span><span style="font-size:10px;color:#007bff">🔄 Tekan: sync • pause • sambung</span></div>
 </div>
 <div class="loy-search-wrap no-print" id="loySearchWrap">
   <div class="search-wrap"><span class="search-icon">🔍</span><input id="pilihBarang" placeholder="Cari" autocomplete="off" oninput="renderPilihList()"><button class="clear-btn" id="btnClearPilih" onclick="clearPilih()" style="display: none;">X</button></div>
@@ -269,7 +269,7 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
       <label class="check-row"><input type="checkbox" id="loyOnlyWeight" checked=""> Ambik yang Sold by weight je</label>
       <label class="check-row"><input type="checkbox" id="loyOnlyAvailable" checked=""> Masuk yang Available for sale je</label>
       <label class="check-row" style="background:#ffe0e0"><input type="checkbox" id="loyReplaceAll"> Sync baru = BUANG semua data lama, ganti dengan Loyverse baru ni je</label>
-      <div style="margin-top:8px"><button class="small green" onclick="syncLoyverse()" style="width:100%">Sync Loyverse</button></div>
+      <div style="margin-top:8px"><button class="small green" onclick="toggleLoySync()" style="width:100%">Sync Loyverse</button></div>
       <div id="loyLastSync" style="font-size:12px;color:#555;margin-top:6px">Last sync Loyverse: belum pernah</div>
       <div id="loyStatus" class="cloud-status">Belum pernah sync</div>
       <div style="font-size:11px;color:#888;margin-top:6px">Harga master kat Loyverse. App auto-sync bila buka + setiap 15 minit. Phone lain dapat lepas refresh / 30 saat.</div>
@@ -356,20 +356,22 @@ let _loyTokTimer=null;
 function autoSaveLoyverseToken(){ clearTimeout(_loyTokTimer); _loyTokTimer=setTimeout(function(){ let e=document.getElementById('loyToken'); let t=e?e.value.trim():''; if(!t) return; localStorage.setItem('barcode_loyverse_token', t); let s=document.getElementById('loyStatus'); if(s) s.textContent='Token disimpan kat phone ni.'; },600); }
 function updateLoyLastSync(){ let e=document.getElementById('loyLastSync'); if(!e) return; let v=localStorage.getItem('barcode_loyverse_last')||''; e.textContent=v?('Last sync Loyverse: '+v):'Last sync Loyverse: belum pernah'; }
 async function loyFetch(path, token){ let sbUrl=(localStorage.getItem('barcode_sb_url')||'').replace(/\/$/,''); let sbKey=localStorage.getItem('barcode_sb_key')||''; let r=await fetch(sbUrl+'/functions/v1/loyverse-proxy', {method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer '+sbKey,'apikey':sbKey,'x-loyverse-token':token}, body: JSON.stringify({path:path})}); let j=null; try{ j=await r.json(); }catch(e){} if(r.status===401){ if(j&&j.errors) throw new Error('TOKEN_SALAH'); throw new Error('PROXY_401'); } if(!r.ok) throw new Error('PROXY_'+r.status); if(j&&j.error) throw new Error(j.error); return j; }
-async function syncLoyverse(auto){ if(window._loySyncing) return; window._loySyncing=true;
+async function loyPauseWait(){ while(window._loyPaused){ await new Promise(function(r){ setTimeout(r,300); }); } }
+function toggleLoySync(){ if(window._loySyncing){ window._loyPaused=!window._loyPaused; let t=window._loyPaused?'⏸️ Sync PAUSE — tekan lagi untuk sambung':'🔄 Sambung sync...'; let ds=document.getElementById('dsSync'); if(ds){ ds.textContent=t; ds.classList.toggle('sync-jalan', !window._loyPaused); } let st=document.getElementById('loyStatus'); if(st) st.textContent=t; return; } syncLoyverse(false); }
+async function syncLoyverse(auto){ if(window._loySyncing) return; window._loySyncing=true; window._loyPaused=false;
   let token=getLoyverseToken(); if(!token){ window._loySyncing=false; if(!auto) alert('Paste token Loyverse dulu kat kotak atas.'); return; }
   localStorage.setItem('barcode_loyverse_token', token);
   let st=document.getElementById('loyStatus'); if(st) st.textContent=auto?'Auto-sync Loyverse (tarik harga terbaru)...':'Tengah tarik dari Loyverse...'; let ds0=document.getElementById('dsSync'); if(ds0){ ds0.textContent='🔄 '+(auto?'Auto-sync':'Tengah sync')+' Loyverse...'; ds0.classList.add('sync-jalan'); }
   try{
     let catMap={};
     try{ let cCursor='', cLast='__none__';
-      for(let cp=0; cp<20; cp++){ let cUrl='/categories?limit=250'+(cCursor?('&cursor='+encodeURIComponent(cCursor)):''); let cj=await loyFetch(cUrl, token); (cj.categories||[]).forEach(function(c){ catMap[c.id||c.category_id]=c.name||c.category_name||''; }); cLast=cCursor; cCursor=cj.cursor||''; if(!cCursor||cCursor===cLast) break; }
+      for(let cp=0; cp<20; cp++){ await loyPauseWait(); let cUrl='/categories?limit=250'+(cCursor?('&cursor='+encodeURIComponent(cCursor)):''); let cj=await loyFetch(cUrl, token); (cj.categories||[]).forEach(function(c){ catMap[c.id||c.category_id]=c.name||c.category_name||''; }); cLast=cCursor; cCursor=cj.cursor||''; if(!cCursor||cCursor===cLast) break; }
     }catch(e){}
     let items=[], cursor='', lastCursor='__none__', pages=0;
-    for(let pg=0; pg<200; pg++){ let url='/items?limit=250'+(cursor?('&cursor='+encodeURIComponent(cursor)):''); let j=await loyFetch(url, token); (j.items||[]).forEach(function(it){ items.push(it); }); pages++; lastCursor=cursor; cursor=j.cursor||''; if(!cursor||cursor===lastCursor) break; }
+    for(let pg=0; pg<200; pg++){ await loyPauseWait(); let url='/items?limit=250'+(cursor?('&cursor='+encodeURIComponent(cursor)):''); let j=await loyFetch(url, token); (j.items||[]).forEach(function(it){ items.push(it); }); pages++; lastCursor=cursor; cursor=j.cursor||''; if(!cursor||cursor===lastCursor) break; }
     // Kategori yang takde dalam senarai — tarik satu-satu ikut ID (list Loyverse kadang tak habis)
     try{ let miss={}; items.forEach(function(it){ if(it.category_id && !catMap[it.category_id]) miss[it.category_id]=1; }); let missIds=Object.keys(miss);
-      if(missIds.length>0 && missIds.length<=100){ for(let mi=0; mi<missIds.length; mi++){ try{ let cj2=await loyFetch('/categories/'+encodeURIComponent(missIds[mi]), token); let one=cj2.category||cj2; let nm=(one&&one.name)||(one&&one.category_name)||''; if(nm) catMap[missIds[mi]]=nm; }catch(e2){} } }
+      if(missIds.length>0 && missIds.length<=100){ for(let mi=0; mi<missIds.length; mi++){ await loyPauseWait(); try{ let cj2=await loyFetch('/categories/'+encodeURIComponent(missIds[mi]), token); let one=cj2.category||cj2; let nm=(one&&one.name)||(one&&one.category_name)||''; if(nm) catMap[missIds[mi]]=nm; }catch(e2){} } }
     }catch(e){}
     let onlyW=auto?true:document.getElementById('loyOnlyWeight').checked;
     let onlyA=auto?true:document.getElementById('loyOnlyAvailable').checked;
@@ -406,10 +408,10 @@ async function syncLoyverse(auto){ if(window._loySyncing) return; window._loySyn
     if(st) st.textContent=msg; let ds1=document.getElementById('dsSync'); if(ds1){ ds1.textContent='✅ Sync siap '+new Date().toLocaleTimeString('ms-MY'); ds1.classList.remove('sync-jalan'); }
     localStorage.setItem('barcode_loyverse_last', new Date().toLocaleString('ms-MY'));
     updateLoyLastSync();
-    window._loySyncing=false;
+    window._loySyncing=false; window._loyPaused=false;
     if(!auto) alert(msg);
   }catch(e){
-    window._loySyncing=false; let ds2=document.getElementById('dsSync'); if(ds2){ ds2.textContent='❌ Sync Loyverse gagal'; ds2.classList.remove('sync-jalan'); }
+    window._loySyncing=false; window._loyPaused=false; let ds2=document.getElementById('dsSync'); if(ds2){ ds2.textContent='❌ Sync Loyverse gagal'; ds2.classList.remove('sync-jalan'); }
     let m=(e&&e.message)||'';
     if(m==='TOKEN_SALAH'){ if(st) st.textContent='Token salah / dah expired. Buat token baru kat Loyverse, paste balik.'; if(!auto) alert('Token salah / dah expired.\n\nBuat token baru kat Loyverse (Integrations - Access Tokens), paste balik kat sini.'); }
     else if(e instanceof TypeError){ if(st) st.textContent='Tak dapat hubungi Edge Function. Dah deploy ke belum?'; if(!auto) alert('Tak dapat hubungi Edge Function.\n\nCheck: Edge Function loyverse-proxy dah deploy kat Supabase ke belum?'); }
