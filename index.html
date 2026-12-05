@@ -181,8 +181,30 @@ input:disabled{background:#eee !important;color:#999 !important;cursor:not-allow
 .history-item .label-new .label-sub{font-size:12px !important}
 .history-item .label-new .label-bottom img{height:58px !important}
 .history-item .label-new .label-bottom .barcode-num{font-size:12px !important}
+
+/* === FLOW BARU: DASHBOARD / KAUNTER / SETTING === */
+body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+.view{display:none}.view.active{display:block}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:500;background:#fff;border-top:1px solid #ddd;display:flex;gap:4px;padding:6px 8px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -2px 12px rgba(0,0,0,.06)}
+.tabbar button{flex:1;margin:0;background:transparent !important;border:none !important;box-shadow:none !important;color:#888;font-size:11px;font-weight:800;padding:6px 2px;display:flex;flex-direction:column;align-items:center;gap:2px;position:relative}
+.tabbar button.active{color:#14532d}
+.tabbar button .tb-ico{font-size:21px;line-height:1}
+.tabbar .tb-badge{position:absolute;top:0;right:50%;transform:translateX(22px);background:#dc3545;color:#fff;font-size:10px;font-weight:900;min-width:18px;height:18px;line-height:18px;text-align:center;border-radius:10px;padding:0 4px;display:none}
+.dash-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:2px 0 12px}
+.dash-stat{background:#fff;border:1px solid #ececec;border-radius:12px;padding:10px 6px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.dash-stat b{font-size:16px;display:block;line-height:1.1}
+.dash-stat span{font-size:10.5px;color:#666;display:block;margin-top:3px;line-height:1.2}
+.dash-stat .ds-rm{color:#14532d;font-weight:800}
+#kaunterView{position:relative !important;display:flex !important;flex-direction:column;height:calc(100dvh - 160px);min-height:380px;overflow:hidden}
+#kaunterView .kaunter-body{height:auto !important;flex:1}
 </style></head><body>
+<div id="viewDashboard" class="view active">
 <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:calc(14px + env(safe-area-inset-top));padding-bottom:6px"><h2 style="margin:0">Barcode Timbang</h2><div style="display:flex;gap:6px"><button type="button" onclick="openModeKaunter()" style="width:auto;margin:0;padding:0 12px;height:44px;font-size:13px;font-weight:800;background:#6a1b9a;border-radius:22px">🖥️ KAUNTER</button><button type="button" onclick="toggleSettings()" style="width:44px;min-width:44px;height:44px;padding:0;margin:0;font-size:22px;background:#f0f0f0;color:#222;border-radius:50%;display:flex;align-items:center;justify-content:center">⚙️</button></div></div><p style="margin:0 0 12px 0;color:#666;font-size:13px">Label 40x20 - EAN13 - XP-365B / 4Barcode</p>
+<div class="dash-stats">
+<div class="dash-stat"><b id="dsQueue">0 order</b><span>QUEUE KAUNTER</span><span class="ds-rm" id="dsQueueRm">RM 0.00</span></div>
+<div class="dash-stat"><b id="dsBakul">0 barang</b><span>BAKUL SEMASA</span><span class="ds-rm" id="dsBakulRm">RM 0.00</span></div>
+<div class="dash-stat"><b id="dsBarang">0 barang</b><span>BARANG LOYVERSE</span><span id="dsSync">Belum sync</span></div>
+</div>
 <div class="loy-search-wrap no-print" id="loySearchWrap">
   <div class="search-wrap"><span class="search-icon">🔍</span><input id="pilihBarang" placeholder="Cari" autocomplete="off" oninput="renderPilihList()"><button class="clear-btn" id="btnClearPilih" onclick="clearPilih()" style="display: none;">X</button></div>
 </div>
@@ -211,7 +233,9 @@ input:disabled{background:#eee !important;color:#999 !important;cursor:not-allow
   <div id="history"></div>
   <button class="green" onclick="printAllA4()" style="margin-top:10px">PRINT ALL</button>
 </div>
-<div class="box no-print" id="secSettings" style="background:#fafafa;display:none">
+</div>
+<div id="viewSetting" class="view">
+<div class="box no-print" id="secSettings" style="background: rgb(250, 250, 250); display: block;">
   <h3 style="margin:0">Import Barang</h3>
   <div id="settingsContent" style="display:block;margin-top:12px">
     <div class="cloud-box">
@@ -251,6 +275,7 @@ input:disabled{background:#eee !important;color:#999 !important;cursor:not-allow
       <div style="font-size:11px;color:#888;margin-top:6px">Harga master kat Loyverse. App auto-sync bila buka + setiap 15 minit. Phone lain dapat lepas refresh / 30 saat.</div>
     </div>
   </div>
+</div>
 </div>
 <div id="printA4"></div>
 <script>
@@ -505,10 +530,71 @@ async function autoConnectSb(){ try{ let qs=new URLSearchParams(window.location.
 setTimeout(function(){ try{ autoConnectSb(); }catch(e){} },600);
 </script>
 
+<div id="viewKaunter" class="view">
 <div id="kaunterView">
-  <div class="kaunter-head"><div><b id="kaunterTitle">Kaunter</b><span id="kaunterSub">Kiri: queue - Kanan: tekan barcode = dah scan · v3</span></div><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button id="btnNotifKaunter" onclick="setupPushKaunter()" style="background:#6c757d">🔔 NOTIF</button><button id="btnTestNotif" onclick="testPushNotif()" style="background:#ff9800">🧪 TEST NOTIF</button><button onclick="syncSentOrdersToKaunter(); loadOrdersFromDb(); renderKaunterTabs(); alert('Sync semula siap - tarik dari database')" style="background:#007bff">Sync Semula</button><button id="btnClearKaunter" onclick="clearAllKaunterOrders()" style="background:#dc3545">🗑 PADAM SEMUA</button><button onclick="closeKaunter()">Tutup ×</button></div></div>
-  <div id="kaunterStatus"></div>
-  <div class="kaunter-body"><div id="kaunterOrderList"></div><div id="kaunterList"></div></div>
+  <div class="kaunter-head"><div><b id="kaunterTitle">Kaunter · 0 order</b><span id="kaunterSub" style="display: none;">Kiri: queue - Kanan: tekan barcode = dah scan · v3</span></div><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button id="btnNotifKaunter" onclick="setupPushKaunter()" style="background:#6c757d">🔔 NOTIF</button><button id="btnTestNotif" onclick="testPushNotif()" style="background:#ff9800">🧪 TEST NOTIF</button><button onclick="syncSentOrdersToKaunter(); loadOrdersFromDb(); renderKaunterTabs(); alert('Sync semula siap - tarik dari database')" style="background:#007bff">Sync Semula</button><button id="btnClearKaunter" onclick="clearAllKaunterOrders()" style="background:#dc3545">🗑 PADAM SEMUA</button><button onclick="closeKaunter()">Tutup ×</button></div></div>
+  <div id="kaunterStatus">● Menunggu bakul dari phone timbang...</div>
+  <div class="kaunter-body"><div id="kaunterOrderList"><div class="kaunter-empty" style="padding:16px 6px">Belum ada order.</div></div><div id="kaunterList"></div></div>
 </div>
-<script>if("serviceWorker" in navigator){ window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(e){}); }); }</script><script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.*$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){parent.postMessage({type:"ecto:usercontent-link-click",href:url},"*");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"*");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"*");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"*")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script>
+</div>
+<script>
+/* === FLOW BARU: DASHBOARD / KAUNTER / SETTING === */
+function showTab(name){
+  var map={dashboard:'viewDashboard',kaunter:'viewKaunter',setting:'viewSetting'};
+  Object.keys(map).forEach(function(k){ var el=document.getElementById(map[k]); if(el) el.classList.toggle('active', k===name); });
+  document.querySelectorAll('.tabbar button').forEach(function(b){ b.classList.toggle('active', b.getAttribute('data-tab')===name); });
+  window._activeTab=name;
+  if(name==='dashboard'){ renderDashboardStats(); }
+  if(name==='setting'){ var s=document.getElementById('secSettings'); if(s) s.style.display='block'; }
+  if(name==='kaunter'){ kaunterTabInit(); }
+  window.scrollTo(0,0);
+}
+function kaunterTabInit(){
+  try{ mintaWakeLock(); }catch(e){}
+  try{ autoSetupPushKaunter(); }catch(e){}
+  try{ if(!window._audioCtx) window._audioCtx=new (window.AudioContext||window.webkitAudioContext)(); if(window._audioCtx.state==='suspended') window._audioCtx.resume(); }catch(e){}
+  try{ syncSentOrdersToKaunter(); }catch(e){}
+  try{ loadOrdersFromDb(); }catch(e){}
+  try{ subscribeOrdersDb(); }catch(e){}
+  try{ renderKaunterTabs(); }catch(e){}
+}
+function openKaunterView(){ kaunterTabInit(); showTab('kaunter'); }
+function closeKaunter(){ try{ if(window._wakeLock){ window._wakeLock.release(); window._wakeLock=null; } }catch(e){} showTab('dashboard'); }
+function toggleSettings(){ showTab('setting'); }
+function renderDashboardStats(){
+  try{
+    var q=[]; try{ q=JSON.parse(localStorage.getItem('barcode_kaunter_orders')||'[]'); }catch(e){ q=[]; }
+    var qTotal=0; q.forEach(function(o){ (o.labels||[]).forEach(function(d){ var v=parseFloat(String(d.harga||'').replace(/[^0-9.]/g,'')); if(v) qTotal+=v; }); });
+    var a=document.getElementById('dsQueue'); if(a) a.innerText=q.length+' order';
+    var b=document.getElementById('dsQueueRm'); if(b) b.innerText='RM '+qTotal.toFixed(2);
+    var bn=0, brm=0;
+    try{ var o=getActiveOrder(); (o.labels||[]).forEach(function(d){ bn++; var v=parseFloat(String(d.harga||'').replace(/[^0-9.]/g,'')); if(v) brm+=v; }); }catch(e){}
+    var c=document.getElementById('dsBakul'); if(c) c.innerText=bn+' barang';
+    var d=document.getElementById('dsBakulRm'); if(d) d.innerText='RM '+brm.toFixed(2);
+    var e2=document.getElementById('dsBarang'); if(e2) e2.innerText=(typeof presets!=='undefined'?presets.length:0)+' barang';
+    var f=document.getElementById('dsSync'); if(f){ var ls=''; try{ ls=localStorage.getItem('barcode_loyverse_last')||''; }catch(e){} f.innerText=ls?('Sync: '+ls.slice(0,16)):'Belum sync'; }
+    updateKaunterBadge();
+  }catch(e){}
+}
+function updateKaunterBadge(){
+  try{
+    var q=[]; try{ q=JSON.parse(localStorage.getItem('barcode_kaunter_orders')||'[]'); }catch(e){ q=[]; }
+    var n=q.filter(function(o){ return o.unread; }).length;
+    var b=document.getElementById('tabKaunterBadge');
+    if(b){ b.style.display=n>0?'block':'none'; b.innerText=n>9?'9+':n; }
+  }catch(e){}
+}
+setInterval(updateKaunterBadge, 3000);
+document.addEventListener('visibilitychange', function(){
+  if(document.visibilityState==='visible' && window._activeTab==='kaunter'){ try{ loadOrdersFromDb(); renderKaunterTabs(); }catch(e){} }
+});
+window._activeTab='dashboard';
+renderDashboardStats(); updateKaunterBadge();
+</script>
+<script>if("serviceWorker" in navigator){ window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(e){}); }); }</script><div class="tabbar no-print">
+<button type="button" data-tab="dashboard" class="active" onclick="showTab('dashboard')"><span class="tb-ico">📊</span>Dashboard</button>
+<button type="button" data-tab="kaunter" onclick="showTab('kaunter')" class=""><span class="tb-ico">🖥️</span>Kaunter<span class="tb-badge" id="tabKaunterBadge" style="display: none;">0</span></button>
+<button type="button" data-tab="setting" onclick="showTab('setting')" class=""><span class="tb-ico">⚙️</span>Setting</button>
+</div>
+<script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.*$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){parent.postMessage({type:"ecto:usercontent-link-click",href:url},"*");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"*");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"*");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"*")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script>
 </body></html>
