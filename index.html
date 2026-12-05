@@ -199,7 +199,7 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 #kaunterView .kaunter-body{height:auto !important;flex:1}
 </style></head><body>
 <div id="viewDashboard" class="view active">
-<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:calc(14px + env(safe-area-inset-top));padding-bottom:6px"><h2 style="margin:0">Barcode Timbang</h2><div style="display:flex;gap:6px"><button type="button" onclick="openModeKaunter()" style="width:auto;margin:0;padding:0 12px;height:44px;font-size:13px;font-weight:800;background:#6a1b9a;border-radius:22px">🖥️ KAUNTER</button><button type="button" onclick="toggleSettings()" style="width:44px;min-width:44px;height:44px;padding:0;margin:0;font-size:22px;background:#f0f0f0;color:#222;border-radius:50%;display:flex;align-items:center;justify-content:center">⚙️</button></div></div><p style="margin:0 0 12px 0;color:#666;font-size:13px">Label 40x20 - EAN13 - XP-365B / 4Barcode</p>
+<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:calc(14px + env(safe-area-inset-top));padding-bottom:6px"><h2 style="margin:0">Barcode Timbang</h2></div>
 <div class="dash-stats">
 <div class="dash-stat"><b id="dsQueue">0 order</b><span>QUEUE KAUNTER</span><span class="ds-rm" id="dsQueueRm">RM 0.00</span></div>
 <div class="dash-stat"><b id="dsBakul">0 barang</b><span>BAKUL SEMASA</span><span class="ds-rm" id="dsBakulRm">RM 0.00</span></div>
@@ -229,7 +229,7 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 </div>
 </div>
 <span id="historyCount" style="display:none">0</span><div class="history-wrap no-print" id="historyWrap" style="display:none">
-  <div id="orderBar"><div class="ob-top"><div><div class="ob-label">BAKUL SEMASA</div><div class="ob-title" id="orderBarTitle">ORDER #1</div><div class="ob-sub" id="orderBarSub">0 barang - timbang barang customer ni</div></div><button id="btnOrderBaru" onclick="createNewOrder()">BAKUL BARU</button></div><button id="btnHantarOrder" onclick="sendActiveOrder()">🛒 HANTAR BAKUL KE KAUNTER</button></div>
+  <div id="orderBar"><div class="ob-top"><div><div class="ob-label">BAKUL SEMASA</div><div class="ob-title" id="orderBarTitle">ORDER #1</div><div class="ob-sub" id="orderBarSub">0 barang · RM 0.00</div></div><button id="btnOrderBaru" onclick="createNewOrder()">BAKUL BARU</button></div><button id="btnHantarOrder" onclick="sendActiveOrder()">🛒 HANTAR KE KAUNTER · 0 barang</button></div>
   <div id="history"></div>
   <button class="green" onclick="printAllA4()" style="margin-top:10px">PRINT ALL</button>
 </div>
