@@ -539,7 +539,7 @@ setTimeout(function(){ try{ autoConnectSb(); }catch(e){} },600);
 
 <div id="viewKaunter" class="view">
 <div id="kaunterView">
-  <div class="kaunter-head"><div><b id="kaunterTitle">Kaunter</b><span id="kaunterSub">Kiri: queue - Kanan: tekan barcode = dah scan · v3</span></div><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button id="btnNotifKaunter" onclick="setupPushKaunter()" style="background:#6c757d">🔔 NOTIF</button><button onclick="closeKaunter()">Tutup ×</button></div></div>
+  <div class="kaunter-head"><div><b id="kaunterTitle">Kaunter</b><span id="kaunterSub">Kiri: queue - Kanan: tekan barcode = dah scan · v3</span></div><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button id="btnNotifKaunter" onclick="setupPushKaunter()" style="background:#6c757d">🔔 NOTIF</button><button id="btnRotate" onclick="toggleRotate()" style="background:#17a2b8">🔄 LANDSCAPE</button><button id="btnTestNotif" onclick="testPushNotif()" style="background:#ff9800">🧪 TEST NOTIF</button><button onclick="syncSentOrdersToKaunter(); loadOrdersFromDb(); renderKaunterTabs(); alert('Sync semula siap - tarik dari database')" style="background:#007bff">Sync Semula</button><button id="btnClearKaunter" onclick="clearAllKaunterOrders()" style="background:#dc3545">🗑 PADAM SEMUA</button><button onclick="closeKaunter()">Tutup ×</button></div></div>
   <div id="kaunterStatus"></div>
   <div class="kaunter-body"><div id="kaunterOrderList"></div><div id="kaunterList"></div></div>
 </div>
