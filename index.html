@@ -203,7 +203,7 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 <div class="dash-stats">
 <div class="dash-stat"><b id="dsQueue">0 order</b><span>QUEUE KAUNTER</span><span class="ds-rm" id="dsQueueRm">RM 0.00</span></div>
 <div class="dash-stat"><b id="dsBakul">0 barang</b><span>BAKUL SEMASA</span><span class="ds-rm" id="dsBakulRm">RM 0.00</span></div>
-<div class="dash-stat"><b id="dsBarang">0 barang</b><span>BARANG LOYVERSE</span><span id="dsSync">—</span></div>
+<div class="dash-stat"><b id="dsBarang">0 barang</b><span>BARANG LOYVERSE</span><span id="dsSync">Belum sync</span></div>
 </div>
 <div class="loy-search-wrap no-print" id="loySearchWrap">
   <div class="search-wrap"><span class="search-icon">🔍</span><input id="pilihBarang" placeholder="Cari" autocomplete="off" oninput="renderPilihList()"><button class="clear-btn" id="btnClearPilih" onclick="clearPilih()" style="display: none;">X</button></div>
@@ -229,7 +229,7 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 </div>
 </div>
 <span id="historyCount" style="display:none">0</span><div class="history-wrap no-print" id="historyWrap" style="display:none">
-  <div id="orderBar"><div class="ob-top"><div><div class="ob-label">BAKUL SEMASA</div><div class="ob-title" id="orderBarTitle">ORDER #1</div><div class="ob-sub" id="orderBarSub">0 barang · RM 0.00</div></div><button id="btnOrderBaru" onclick="createNewOrder()">BAKUL BARU</button></div><button id="btnHantarOrder" onclick="sendActiveOrder()">🛒 HANTAR KE KAUNTER · 0 barang</button></div>
+  <div id="orderBar"><div class="ob-top"><div><div class="ob-label">BAKUL SEMASA</div><div class="ob-title" id="orderBarTitle">ORDER #1</div><div class="ob-sub" id="orderBarSub">0 barang - timbang barang customer ni</div></div><button id="btnOrderBaru" onclick="createNewOrder()">BAKUL BARU</button></div><button id="btnHantarOrder" onclick="sendActiveOrder()">🛒 HANTAR BAKUL KE KAUNTER</button></div>
   <div id="history"></div>
   <button class="green" onclick="printAllA4()" style="margin-top:10px">PRINT ALL</button>
 </div>
@@ -586,9 +586,9 @@ function renderDashboardStats(){
 function updateKaunterBadge(){
   try{
     var q=[]; try{ q=JSON.parse(localStorage.getItem('barcode_kaunter_orders')||'[]'); }catch(e){ q=[]; }
-    var n=q.length; // badge = jumlah order dalam queue, bukan unread
+    var n=q.filter(function(o){ return o.unread; }).length;
     var b=document.getElementById('tabKaunterBadge');
-    if(b){ b.style.display=n>0?'block':'none'; b.innerText=n; // tunjuk nombor sebenar, tak cap 9+ }
+    if(b){ b.style.display=n>0?'block':'none'; b.innerText=n>9?'9+':n; }
   }catch(e){}
 }
 setInterval(updateKaunterBadge, 3000);
