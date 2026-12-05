@@ -123,8 +123,8 @@ button.grey{background:#6c757d}
 .loy-variant-row{background:#fafafa}
 .loy-variant-row .loy-thumb{width:32px;height:32px;min-width:32px;margin-left:40px}
 .loy-expand{font-size:14px;color:#888;margin-left:6px}
-.loy-search-wrap{display:block;margin:0 0 10px 0;position:sticky;top:0;z-index:200;background:#fff;padding:8px 0}
-.loy-search-wrap.show{display:block;position:fixed;top:0;left:0;right:0;z-index:200;background:#fff;padding:10px 14px;max-width:480px;margin:0 auto;box-shadow:0 2px 12px rgba(0,0,0,0.12);box-sizing:border-box}body.search-open{padding-top:58px}body.search-open .action-bar{display:none !important}
+.loy-search-wrap{display:block;margin:0 0 10px 0;position:sticky;top:env(safe-area-inset-top);z-index:200;background:#fff;padding:8px 0}
+.loy-search-wrap.show{display:block;position:fixed;top:env(safe-area-inset-top);left:0;right:0;z-index:200;background:#fff;padding:10px 14px;max-width:480px;margin:0 auto;box-shadow:0 2px 12px rgba(0,0,0,0.12);box-sizing:border-box}body.search-open{padding-top:calc(58px + env(safe-area-inset-top))}body.search-open .action-bar{display:none !important}
 .cloud-box{border:1px solid #ddd;border-radius:8px;padding:10px;background:#fff;margin-bottom:12px}
 .cloud-status{font-size:12px;font-weight:bold;margin-top:6px}
 @media print{
@@ -182,7 +182,7 @@ input:disabled{background:#eee !important;color:#999 !important;cursor:not-allow
 .history-item .label-new .label-bottom img{height:58px !important}
 .history-item .label-new .label-bottom .barcode-num{font-size:12px !important}
 </style></head><body>
-<div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><h2 style="margin:0">Barcode Timbang</h2><div style="display:flex;gap:6px"><button type="button" onclick="openModeKaunter()" style="width:auto;margin:0;padding:0 12px;height:44px;font-size:13px;font-weight:800;background:#6a1b9a;border-radius:22px">🖥️ KAUNTER</button><button type="button" onclick="toggleSettings()" style="width:44px;min-width:44px;height:44px;padding:0;margin:0;font-size:22px;background:#f0f0f0;color:#222;border-radius:50%;display:flex;align-items:center;justify-content:center">⚙️</button></div></div><p style="margin:0 0 12px 0;color:#666;font-size:13px">Label 40x20 - EAN13 - XP-365B / 4Barcode</p>
+<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:calc(14px + env(safe-area-inset-top));padding-bottom:6px"><h2 style="margin:0">Barcode Timbang</h2><div style="display:flex;gap:6px"><button type="button" onclick="openModeKaunter()" style="width:auto;margin:0;padding:0 12px;height:44px;font-size:13px;font-weight:800;background:#6a1b9a;border-radius:22px">🖥️ KAUNTER</button><button type="button" onclick="toggleSettings()" style="width:44px;min-width:44px;height:44px;padding:0;margin:0;font-size:22px;background:#f0f0f0;color:#222;border-radius:50%;display:flex;align-items:center;justify-content:center">⚙️</button></div></div><p style="margin:0 0 12px 0;color:#666;font-size:13px">Label 40x20 - EAN13 - XP-365B / 4Barcode</p>
 <div class="loy-search-wrap no-print" id="loySearchWrap">
   <div class="search-wrap"><span class="search-icon">🔍</span><input id="pilihBarang" placeholder="Cari" autocomplete="off" oninput="renderPilihList()"><button class="clear-btn" id="btnClearPilih" onclick="clearPilih()" style="display: none;">X</button></div>
 </div>
